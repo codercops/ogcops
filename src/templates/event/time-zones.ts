@@ -106,9 +106,9 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const rawTitle = String(params.title || 'Event Title').trim();
-    const date = String(params.date || '').trim();
-    const note = String(params.note || '').trim();
-    const siteName = String(params.siteName || '').trim();
+    const date = truncate(String(params.date || '').trim(), 40);
+    const note = truncate(String(params.note || '').trim(), 50);
+    const siteName = truncate(String(params.siteName || '').trim(), 50);
     const bgColor = String(params.bgColor || '#0f172a');
     const accentColor = String(params.accentColor || '#38bdf8');
     const textColor = String(params.textColor || '#F8FAFC');
