@@ -38,6 +38,31 @@ function segmentWidths(node: unknown, found: number[] = []): number[] {
   return found;
 }
 
+function findByText(node: unknown, text: string): TestNode | null {
+  if (typeof node === 'string') return null;
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findByText(child, text);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!node || typeof node !== 'object' || !('props' in node)) return null;
+
+  const candidate = node as TestNode;
+  if (candidate.props?.children === text) return candidate;
+
+  const children = candidate.props?.children;
+  const nested = Array.isArray(children) ? children : [children];
+  for (const child of nested) {
+    const found = findByText(child, text);
+    if (found) return found;
+  }
+  return null;
+}
+
+const equalWidths = (widths: number[]) => widths.every((width) => Math.abs(width - 100 / widths.length) < 0.01);
+
 const render = (overrides: Record<string, unknown> = {}) =>
   template.render({ ...template.defaults, ...overrides });
 
@@ -123,7 +148,7 @@ describe('podcast-chapters', () => {
     expect(widths[1]).toBeCloseTo(50, 1);
   });
 
-  it('drops chapters that have no title and never renders a negative segment', () => {
+  it('drops only the chapter that has no title, and never renders a negative segment', () => {
     const element = render({
       time3: '',
       chapter3: '',
@@ -139,17 +164,79 @@ describe('podcast-chapters', () => {
     expect(rendered).toContain('Past the end');
     expect(widths).toHaveLength(3);
     expect(widths.every((width) => width >= 0)).toBe(true);
-    expect(widths[2]).toBe(0);
+    expect(equalWidths(widths)).toBe(true);
     expect(JSON.stringify(element)).not.toContain('NaN');
   });
 
-  it('keeps the bar filled when the episode length is missing or unreadable', () => {
-    const widths = segmentWidths(render({ duration: '' }));
+  it('keeps a chapter that has a title but a blank time, and swaps the bar to equal segments', () => {
+    const element = render({ time2: '', chapter2: 'Where the time went' });
+    const rendered = texts(element);
+    const widths = segmentWidths(element);
+
+    expect(rendered).toContain('Where the time went');
+    expect(widths).toHaveLength(4);
+    expect(equalWidths(widths)).toBe(true);
+    expect(widths.reduce((total, width) => total + width, 0)).toBeCloseTo(100, 1);
+  });
+
+  it('keeps a chapter whose time cannot be parsed and shows the label as typed', () => {
+    const element = render({ time3: 'later', chapter3: 'Caching the right things' });
+    const rendered = texts(element);
+    const widths = segmentWidths(element);
+
+    expect(rendered).toContain('Caching the right things');
+    expect(rendered).toContain('later');
+    expect(widths).toHaveLength(4);
+    expect(equalWidths(widths)).toBe(true);
+  });
+
+  it('swaps the whole bar to equal segments when the times are out of order', () => {
+    // 00:00, 18:15, 04:30, 31:40 — the third start runs backwards, so sizes cannot be trusted.
+    const widths = segmentWidths(render({ time2: '18:15', time3: '04:30' }));
 
     expect(widths).toHaveLength(4);
-    expect(widths.reduce((total, width) => total + width, 0)).toBeCloseTo(100, 1);
-    expect(widths[3]).toBeGreaterThan(0);
-    expect(JSON.stringify(render({ duration: 'n/a' }))).not.toContain('NaN');
+    expect(equalWidths(widths)).toBe(true);
+    expect(widths.every((width) => width > 0)).toBe(true);
+  });
+
+  it('swaps the bar to equal segments when the episode length is missing or unreadable', () => {
+    for (const duration of ['', 'n/a', '42.10']) {
+      const widths = segmentWidths(render({ duration }));
+
+      expect(widths).toHaveLength(4);
+      expect(equalWidths(widths)).toBe(true);
+      expect(widths.reduce((total, width) => total + width, 0)).toBeCloseTo(100, 1);
+      expect(JSON.stringify(render({ duration }))).not.toContain('NaN');
+    }
+  });
+
+  it('swaps the bar to equal segments when the episode length does not reach past the last start', () => {
+    // The default chapters end at 31:40, so a stated 20:00 leaves no room for the last segment.
+    const widths = segmentWidths(render({ duration: '20:00' }));
+
+    expect(widths).toHaveLength(4);
+    expect(equalWidths(widths)).toBe(true);
+  });
+
+  it('sizes the title from the full text before truncating it', () => {
+    const longTitle = 'What we changed in our build pipeline and what we would do differently next time, in detail';
+    const element = render({ title: longTitle });
+    const rendered = texts(element);
+    const heading = findByText(element, rendered.find((text) => text.startsWith('What we changed')) as string);
+
+    expect(longTitle.length).toBeGreaterThan(72);
+    expect(rendered).not.toContain(longTitle);
+    expect(heading?.props?.style?.fontSize).toBe('28px');
+  });
+
+  it('keeps the longest chapter time on one line in the fixed-width column', () => {
+    const element = render({ time1: '12:34:56.7', chapter1: 'Intro' });
+    const timeCell = findByText(element, '12:34:56.7');
+
+    expect(timeCell?.props?.style?.width).toBe('104px');
+    expect(timeCell?.props?.style?.whiteSpace).toBe('nowrap');
+    expect(timeCell?.props?.style?.fontSize).toBe('14px');
+    expect(JSON.stringify(element)).not.toContain('NaN');
   });
 
   it('hides the show line when the show name and episode number are blank', () => {

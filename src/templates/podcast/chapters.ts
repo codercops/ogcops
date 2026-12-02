@@ -1,5 +1,5 @@
 import type { TemplateDefinition } from '../types';
-import { commonFields, isLightColor, mixColors, truncate } from '../utils';
+import { autoFontSize, commonFields, isLightColor, mixColors, truncate } from '../utils';
 
 const CHAPTER_NUMBERS = [1, 2, 3, 4];
 
@@ -62,7 +62,15 @@ const template: TemplateDefinition = {
   render: (params) => {
     const showName = truncate(String(params.showName ?? '').trim(), 40);
     const episodeNumber = truncate(String(params.episodeNumber ?? '').trim(), 8);
-    const title = truncate(String(params.title ?? '').trim() || 'Episode Title', 72);
+    // Size from the whole title first, then cut it, so a long title shrinks before it truncates.
+    const fullTitle = String(params.title ?? '').replace(/\s+/g, ' ').trim() || 'Episode Title';
+    const titleSize = autoFontSize(fullTitle, [
+      { maxLen: 36, size: 46 },
+      { maxLen: 60, size: 40 },
+      { maxLen: 90, size: 34 },
+      { maxLen: 140, size: 28 },
+    ]);
+    const title = truncate(fullTitle, 72);
     const siteName = truncate(String(params.siteName ?? '').trim(), 48);
     const durationLabel = truncate(String(params.duration ?? '').trim(), 10);
     const bgColor = String(params.bgColor || '#0d1117');
@@ -72,31 +80,45 @@ const template: TemplateDefinition = {
     const accentInk = lightBackground ? mixColors(accentColor, '#000000', 0.45) : accentColor;
     const mutedColor = mixColors(bgColor, textColor, lightBackground ? 0.68 : 0.62);
 
-    const chapters = CHAPTER_NUMBERS.map((number) => ({
-      start: parseTimestamp(params[`time${number}`]),
-      time: truncate(String(params[`time${number}`] ?? '').trim(), 10),
-      title: truncate(String(params[`chapter${number}`] ?? '').trim(), 60),
-    })).filter((chapter) => chapter.start !== null && chapter.title);
+    // Only a blank title drops a row; a chapter with a title and no readable time still shows.
+    const chapters = CHAPTER_NUMBERS.map((number) => {
+      const rawTime = String(params[`time${number}`] ?? '').trim();
+      return {
+        start: parseTimestamp(rawTime),
+        time: truncate(rawTime, 10),
+        title: truncate(String(params[`chapter${number}`] ?? '').trim(), 60),
+      };
+    }).filter((chapter) => chapter.title);
 
-    const starts = chapters.map((chapter) => chapter.start as number);
+    const starts = chapters.map((chapter) => chapter.start);
+    const lastStart = starts.length ? starts[starts.length - 1] : null;
+    const startsInOrder = starts.every(
+      (start, index) => start !== null && (index === 0 || start > (starts[index - 1] as number)),
+    );
     const statedDuration = parseTimestamp(params.duration);
-    // Without a usable length, assume the last chapter runs as long as the others.
-    const averageSegment =
-      starts.length > 1 ? Math.round((starts[starts.length - 1] - starts[0]) / (starts.length - 1)) : 60;
-    const durationSeconds =
-      statedDuration !== null && statedDuration > (starts[0] ?? 0)
-        ? statedDuration
-        : (starts[starts.length - 1] ?? 0) + averageSegment;
+    // Equal segments whenever the timeline cannot be trusted: a missing or unreadable time,
+    // times out of order, or a length that is missing or does not reach past the last start.
+    const equalSegments =
+      !startsInOrder || lastStart === null || statedDuration === null || statedDuration <= (lastStart as number);
 
     const segments = chapters.map((chapter, index) => {
+      if (equalSegments) return { chapter, share: 1 };
       const start = chapter.start as number;
-      const end = index + 1 < chapters.length ? (chapters[index + 1].start as number) : durationSeconds;
-      return { chapter, length: Math.max(0, end - start) };
+      const end = index + 1 < chapters.length ? (chapters[index + 1].start as number) : (statedDuration as number);
+      return { chapter, share: Math.max(0, end - start) };
     });
-    const barSeconds = Math.max(
+    const barShare = Math.max(
       1,
-      segments.reduce((total, segment) => total + segment.length, 0),
+      segments.reduce((total, segment) => total + segment.share, 0),
     );
+    const segmentWidth = (share: number) => `${Number(((share / barShare) * 100).toFixed(4))}%`;
+    // One size for every row, small enough to keep the longest label on a single line in 104px.
+    const longestTime = chapters.reduce((longest, chapter) => Math.max(longest, chapter.time.length), 0);
+    const timeSize = autoFontSize('0'.repeat(longestTime), [
+      { maxLen: 5, size: 20 },
+      { maxLen: 7, size: 17 },
+      { maxLen: 10, size: 14 },
+    ]);
 
     return {
       type: 'div',
@@ -138,7 +160,7 @@ const template: TemplateDefinition = {
           {
             type: 'h1',
             props: {
-              style: { display: 'flex', margin: '0 0 40px', fontSize: '46px', lineHeight: 1.15, fontWeight: 700, color: textColor },
+              style: { display: 'flex', margin: '0 0 40px', fontSize: `${titleSize}px`, lineHeight: 1.15, fontWeight: 700, color: textColor },
               children: title,
             },
           },
@@ -166,7 +188,7 @@ const template: TemplateDefinition = {
                             props: {
                               style: {
                                 display: 'flex',
-                                width: `${(segment.length / barSeconds) * 100}%`,
+                                width: segmentWidth(segment.share),
                                 height: '100%',
                                 backgroundColor: index % 2 === 0 ? accentInk : mixColors(accentInk, bgColor, 0.28),
                                 borderRadius: '7px',
@@ -200,7 +222,17 @@ const template: TemplateDefinition = {
                 props: {
                   style: { display: 'flex', alignItems: 'baseline', gap: '22px' },
                   children: [
-                    { type: 'span', props: { style: { display: 'flex', width: '104px', flexShrink: 0, fontSize: '20px', fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', color: accentInk }, children: segment.chapter.time } },
+                    ...(segment.chapter.time
+                      ? [
+                          {
+                            type: 'span',
+                            props: {
+                              style: { display: 'flex', width: '104px', flexShrink: 0, whiteSpace: 'nowrap', fontSize: `${timeSize}px`, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace', color: accentInk },
+                              children: segment.chapter.time,
+                            },
+                          },
+                        ]
+                      : [{ type: 'div', props: { style: { display: 'flex', width: '104px', flexShrink: 0 } } }]),
                     { type: 'span', props: { style: { display: 'flex', flex: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', fontSize: '24px', fontWeight: 500, color: textColor }, children: segment.chapter.title } },
                   ],
                 },
