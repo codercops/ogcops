@@ -63,13 +63,27 @@ export function parseMetaTags(html: string, baseUrl: string): MetaTags {
   if (titleMatch) tags.title = decodeEntities(titleMatch[1]).replace(/[ \t\n\r\f]+/g, ' ').replace(/^ | $/g, '');
 
   // Extract meta tags
-  for (const tag of findTags(html, 'meta')) {
+  const metaTags = findTags(html, 'meta');
+
+  // The Open Graph spec defines og:image:url as identical to og:image, so it
+  // stands in when the page has no og:image with content (issue #455). Decide
+  // before the loop which property starts an image group: if og:image:url
+  // could start one too, a url tag sitting between og:image and its width
+  // and height would split the group and drop the dimensions.
+  const imageProp = metaTags.some((tag) => {
+    const attrs = parseAttributes(tag);
+    return attrs.property?.toLowerCase() === 'og:image' && !!attrs.content?.trim();
+  })
+    ? 'og:image'
+    : 'og:image:url';
+
+  for (const tag of metaTags) {
     const attrs = parseAttributes(tag);
     if (attrs.content !== undefined) attrs.content = attrs.content.trim();
 
     // Every image tag starts a new group, even if its content is empty.
     // Dimensions before an image or belonging to later images are ignored.
-    if (attrs.property?.toLowerCase() === 'og:image') {
+    if (attrs.property?.toLowerCase() === imageProp) {
       inFirstImageGroup = tags.ogImage === undefined && !!attrs.content;
     }
 
@@ -86,7 +100,7 @@ export function parseMetaTags(html: string, baseUrl: string): MetaTags {
       const prop = attrs.property.toLowerCase();
       if (prop === 'og:title') tags.ogTitle = attrs.content;
       if (prop === 'og:description') tags.ogDescription = attrs.content;
-      if (prop === 'og:image' && inFirstImageGroup) tags.ogImage = resolveUrl(attrs.content, baseUrl);
+      if (prop === imageProp && inFirstImageGroup) tags.ogImage = resolveUrl(attrs.content, baseUrl);
       if (prop === 'og:image:width' && inFirstImageGroup) tags.ogImageWidth = attrs.content;
       if (prop === 'og:image:height' && inFirstImageGroup) tags.ogImageHeight = attrs.content;
       if (prop === 'og:url') tags.ogUrl = attrs.content;

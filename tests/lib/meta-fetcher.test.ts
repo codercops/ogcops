@@ -623,3 +623,99 @@ describe('parseMetaTags – script element stripping (issue #394)', () => {
     expect(tags.canonical).toBe('https://example.com/first-real-canon');
   });
 });
+
+describe('parseMetaTags – og:image:url fallback (issue #455)', () => {
+  const base = 'https://example.com/page';
+
+  it('uses og:image:url with its dimensions when the page has no og:image', () => {
+    const tags = parseMetaTags(`
+      <title>Everything else is set</title>
+      <meta name="description" content="A useful description.">
+      <meta property="og:title" content="OG title">
+      <meta property="og:description" content="OG description">
+      <meta property="og:image:url" content="/card.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `, base);
+
+    expect(tags.ogImage).toBe('https://example.com/card.png');
+    expect(tags.ogImageWidth).toBe('1200');
+    expect(tags.ogImageHeight).toBe('630');
+    expect(analyzeMeta(tags).issues).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ tag: 'og:image' }),
+      expect.objectContaining({ tag: 'twitter:image' }),
+    ]));
+  });
+
+  it.each([
+    ['url first', `
+      <meta property="og:image:url" content="/url.png">
+      <meta property="og:image" content="/real.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `],
+    ['image first', `
+      <meta property="og:image" content="/real.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:url" content="/url.png">
+    `],
+    ['url between the image and its dimensions', `
+      <meta property="og:image" content="/real.png">
+      <meta property="og:image:url" content="/url.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `],
+  ])('prefers og:image over og:image:url (%s)', (_order, html) => {
+    const tags = parseMetaTags(html, base);
+    expect(tags.ogImage).toBe('https://example.com/real.png');
+    expect(tags.ogImageWidth).toBe('1200');
+    expect(tags.ogImageHeight).toBe('630');
+  });
+
+  it.each([
+    ['empty image first', `
+      <meta property="og:image" content="">
+      <meta property="og:image:url" content="/card.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `],
+    ['empty image after the url', `
+      <meta property="og:image:url" content="/card.png">
+      <meta property="og:image" content="">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `],
+  ])('uses og:image:url next to an empty og:image (%s)', (_order, html) => {
+    const tags = parseMetaTags(html, base);
+    expect(tags.ogImage).toBe('https://example.com/card.png');
+    expect(tags.ogImageWidth).toBe('1200');
+    expect(tags.ogImageHeight).toBe('630');
+  });
+
+  it('keeps the first og:image:url with only its own dimensions', () => {
+    const tags = parseMetaTags(`
+      <meta property="og:image:url" content="/first.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta property="og:image:url" content="/second.png">
+      <meta property="og:image:width" content="400">
+      <meta property="og:image:height" content="300">
+    `, base);
+    expect(tags.ogImage).toBe('https://example.com/first.png');
+    expect(tags.ogImageWidth).toBe('1200');
+    expect(tags.ogImageHeight).toBe('630');
+  });
+
+  it('skips an empty og:image:url for the first one with content', () => {
+    const tags = parseMetaTags(`
+      <meta property="og:image:url" content="">
+      <meta property="og:image:url" content="/card.png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+    `, base);
+    expect(tags.ogImage).toBe('https://example.com/card.png');
+    expect(tags.ogImageWidth).toBe('1200');
+    expect(tags.ogImageHeight).toBe('630');
+  });
+});
