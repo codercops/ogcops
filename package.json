@@ -37,7 +37,7 @@
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
-    "wrangler": "^4.141.0"
+    "wrangler": "^4.171.0"
   },
   "overrides": {
     "sharp": "^0.35.5",
