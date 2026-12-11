@@ -37,10 +37,14 @@ const template: TemplateDefinition = {
     const title = truncate(String(params.title || 'Built for Scale'), 50);
     const bigNumber = String(params.bigNumber || '10M+');
     const numberLabel = String(params.numberLabel || 'requests processed daily');
-    const stat1Value = String(params.stat1Value || '99.9%');
-    const stat1Label = String(params.stat1Label || 'Uptime');
-    const stat2Value = String(params.stat2Value || '<50ms');
-    const stat2Label = String(params.stat2Label || 'Latency');
+    const stat1Value = String(params.stat1Value ?? '99.9%');
+    const stat1Label = String(params.stat1Label ?? 'Uptime');
+    const stat2Value = String(params.stat2Value ?? '<50ms');
+    const stat2Label = String(params.stat2Label ?? 'Latency');
+    const stats = [
+      { value: stat1Value, label: stat1Label },
+      { value: stat2Value, label: stat2Label },
+    ].filter((st) => st.value.trim() !== '');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0a0a0a');
     const accentColor = String(params.accentColor || '#22c55e');
@@ -143,83 +147,56 @@ const template: TemplateDefinition = {
             },
           },
           // Bottom stats row
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                gap: '48px',
-                paddingTop: '32px',
-                borderTop: `1px solid ${textColor}12`,
-              },
-              children: [
-                // Stat 1
+          ...(stats.length
+            ? [
                 {
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px',
+                      gap: '48px',
+                      paddingTop: '32px',
+                      borderTop: `1px solid ${textColor}12`,
                     },
-                    children: [
-                      {
-                        type: 'span',
-                        props: {
-                          style: {
-                            fontSize: '32px',
-                            fontWeight: 700,
-                            color: textColor,
-                            fontFamily: 'JetBrains Mono, monospace',
+                    children: stats.map((st) => ({
+                      type: 'div',
+                      props: {
+                        style: {
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                        },
+                        children: [
+                          {
+                            type: 'span',
+                            props: {
+                              style: {
+                                fontSize: '32px',
+                                fontWeight: 700,
+                                color: textColor,
+                                fontFamily: 'JetBrains Mono, monospace',
+                              },
+                              children: st.value,
+                            },
                           },
-                          children: stat1Value,
-                        },
+                          ...(st.label.trim()
+                            ? [
+                                {
+                                  type: 'span',
+                                  props: {
+                                    style: { fontSize: '14px', color: `${textColor}55`, textTransform: 'uppercase', letterSpacing: '0.05em' },
+                                    children: st.label,
+                                  },
+                                },
+                              ]
+                            : []),
+                        ],
                       },
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '14px', color: `${textColor}55`, textTransform: 'uppercase', letterSpacing: '0.05em' },
-                          children: stat1Label,
-                        },
-                      },
-                    ],
+                    })),
                   },
                 },
-                // Stat 2
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '4px',
-                    },
-                    children: [
-                      {
-                        type: 'span',
-                        props: {
-                          style: {
-                            fontSize: '32px',
-                            fontWeight: 700,
-                            color: textColor,
-                            fontFamily: 'JetBrains Mono, monospace',
-                          },
-                          children: stat2Value,
-                        },
-                      },
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '14px', color: `${textColor}55`, textTransform: 'uppercase', letterSpacing: '0.05em' },
-                          children: stat2Label,
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
+              ]
+            : []),
         ],
       },
     };
