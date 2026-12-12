@@ -76,6 +76,14 @@ describe('saas-social-proof', () => {
 
     expect(text(params)).toEqual(['Service title', 'example.com', 'Service description']);
     expect(all.some((element) => element.props?.style?.gap === '16px')).toBe(false);
+    expect(
+      all.some(
+        (element) =>
+          element.props?.style?.width === '60px' &&
+          element.props.style.height === '3px' &&
+          element.props.style.background === '#6366f1'
+      )
+    ).toBe(true);
   });
 
   it('treats whitespace-only trust text and company names as empty', () => {
