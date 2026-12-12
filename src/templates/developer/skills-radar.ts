@@ -42,7 +42,7 @@ const template: TemplateDefinition = {
       String(params.skill5 ?? 'Skill 5'),
     ]
       .filter((skill) => skill.trim())
-      .map((skill) => truncate(skill, 30));
+      .map((skill) => truncate(skill, 24));
     const bgColor = String(params.bgColor || '#0a0a1a');
     const accentColor = String(params.accentColor || '#E07A5F');
     const textColor = String(params.textColor || '#FFFFFF');
