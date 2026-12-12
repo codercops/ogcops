@@ -39,10 +39,10 @@ const template: TemplateDefinition = {
     const title = truncate(String(params.title || 'Your SaaS Dashboard'), 50);
     const description = params.description ? truncate(String(params.description), 100) : '';
     const metrics = [
-      { label: String(params.metric1Label || 'Revenue'), value: String(params.metric1Value || '$48.2K') },
-      { label: String(params.metric2Label || 'Growth'), value: String(params.metric2Value || '+24%') },
-      { label: String(params.metric3Label || 'Users'), value: String(params.metric3Value || '12.4K') },
-    ];
+      { label: String(params.metric1Label ?? 'Revenue'), value: String(params.metric1Value ?? '$48.2K') },
+      { label: String(params.metric2Label ?? 'Growth'), value: String(params.metric2Value ?? '+24%') },
+      { label: String(params.metric3Label ?? 'Users'), value: String(params.metric3Value ?? '12.4K') },
+    ].filter((m) => m.value.trim() !== '');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0f172a');
     const accentColor = String(params.accentColor || '#3b82f6');
@@ -66,20 +66,24 @@ const template: TemplateDefinition = {
           border: `1px solid ${textColor}12`,
         },
         children: [
-          {
-            type: 'span',
-            props: {
-              style: {
-                fontSize: '12px',
-                fontWeight: 500,
-                color: `${textColor}55`,
-                letterSpacing: '0.05em',
-                textTransform: 'uppercase',
-                marginBottom: '8px',
-              },
-              children: label,
-            },
-          },
+          ...(label.trim()
+            ? [
+                {
+                  type: 'span',
+                  props: {
+                    style: {
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      color: `${textColor}55`,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                    },
+                    children: label,
+                  },
+                },
+              ]
+            : []),
           {
             type: 'span',
             props: {
@@ -167,17 +171,21 @@ const template: TemplateDefinition = {
               ]
             : []),
           // Metric cards row
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                gap: '16px',
-                marginBottom: '24px',
+          ...(metrics.length
+            ? [
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    display: 'flex',
+                    gap: '16px',
+                    marginBottom: '24px',
+                  },
+                  children: metrics.map((m, i) => metricCard(m.label, m.value, i)),
+                },
               },
-              children: metrics.map((m, i) => metricCard(m.label, m.value, i)),
-            },
-          },
+            ]
+            : []),
           // Faux chart area
           {
             type: 'div',
