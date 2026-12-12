@@ -45,7 +45,7 @@ const template: TemplateDefinition = {
       String(params.company4 ?? 'Notion'),
       String(params.company5 ?? 'Figma'),
     ].filter((company) => company.trim());
-    const trustText = String(params.trustText || 'Trusted by 10,000+ teams worldwide');
+    const trustText = String(params.trustText ?? 'Trusted by 10,000+ teams worldwide');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0f172a');
     const accentColor = String(params.accentColor || '#6366f1');
@@ -156,32 +156,40 @@ const template: TemplateDefinition = {
           // Spacer
           { type: 'div', props: { style: { display: 'flex', flex: 1 }, children: [] } },
           // Trust text
-          {
-            type: 'span',
-            props: {
-              style: {
-                fontSize: '13px',
-                fontWeight: 500,
-                color: `${textColor}44`,
-                letterSpacing: '0.05em',
-                textTransform: 'uppercase',
-                marginBottom: '20px',
-              },
-              children: trustText,
-            },
-          },
+          ...(trustText.trim()
+            ? [
+                {
+                  type: 'span',
+                  props: {
+                    style: {
+                      fontSize: '13px',
+                      fontWeight: 500,
+                      color: `${textColor}44`,
+                      letterSpacing: '0.05em',
+                      textTransform: 'uppercase',
+                      marginBottom: '20px',
+                    },
+                    children: trustText,
+                  },
+                },
+              ]
+            : []),
           // Company logos row
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                gap: '16px',
-                flexWrap: 'wrap',
-              },
-              children: companies.map((c) => companyLogo(c)),
-            },
-          },
+          ...(companies.length
+            ? [
+                {
+                  type: 'div',
+                  props: {
+                    style: {
+                      display: 'flex',
+                      gap: '16px',
+                      flexWrap: 'wrap',
+                    },
+                    children: companies.map((c) => companyLogo(c)),
+                  },
+                },
+              ]
+            : []),
           // Bottom accent line
           {
             type: 'div',

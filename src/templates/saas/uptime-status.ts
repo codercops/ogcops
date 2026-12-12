@@ -108,7 +108,7 @@ const template: TemplateDefinition = {
       ? truncate(String(params.statusMessage), 60)
       : activeStatus.message;
     const statusLabel = activeStatus.label;
-    const uptime = String(params.uptime || '99.98%');
+    const uptime = String(params.uptime ?? '99.98%');
     const period = String(params.period ?? 'Last 90 days');
     const siteName = truncate(String(params.siteName || ''), 40);
     const bgColor = String(params.bgColor || '#0b0f19');
@@ -421,20 +421,24 @@ const template: TemplateDefinition = {
                             gap: '10px',
                           },
                           children: [
-                            {
-                              type: 'span',
-                              props: {
-                                style: {
-                                  fontSize: '24px',
-                                  fontWeight: 700,
-                                  color: textColor,
-                                  fontFamily: 'JetBrains Mono, monospace',
-                                  lineHeight: 1,
-                                },
-                                children: uptime,
-                              },
-                            },
-                            ...(period
+                            ...(uptime.trim()
+                              ? [
+                                  {
+                                    type: 'span',
+                                    props: {
+                                      style: {
+                                        fontSize: '24px',
+                                        fontWeight: 700,
+                                        color: textColor,
+                                        fontFamily: 'JetBrains Mono, monospace',
+                                        lineHeight: 1,
+                                      },
+                                      children: uptime,
+                                    },
+                                  },
+                                ]
+                              : []),
+                            ...(period.trim()
                               ? [
                                   {
                                     type: 'span',
