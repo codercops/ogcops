@@ -37,6 +37,22 @@ describe('saas-uptime-status', () => {
 
   it('renders default service name, operational status, percentage, period, and history labels', () => {
     const output = render();
+    expect(output).toEqual([
+      'SYSTEM STATUS',
+      'Cloud API Platform',
+      'status.example.com',
+      'All Systems Operational',
+      'Operational',
+      'Uptime History',
+      '99.98%',
+      'Last 90 days',
+      '90 days ago',
+      'Today',
+      'Operational',
+      'Degraded',
+      'Outage',
+      'Real-time incident & uptime tracking',
+    ]);
     expect(output).toContain('Cloud API Platform');
     expect(output).toContain('All Systems Operational');
     expect(output).toContain('Operational');
@@ -143,6 +159,33 @@ describe('saas-uptime-status', () => {
     expect(output).toContain('99%');
     expect(output).not.toContain('Cloud API Platform');
     expect(output).not.toContain('99.98%');
+  });
+
+  it('omits a cleared uptime while keeping a set period on its own', () => {
+    const output = render({ uptime: '', period: 'Last 30 days' });
+
+    expect(output).not.toContain('99.98%');
+    expect(output).toContain('Last 30 days');
+    expect(output).toContain('Uptime History');
+    expect(elements(tree({ uptime: '', period: 'Last 30 days' })).filter(
+      (element) => element.props.style?.width === '8px' && element.props.style?.height === '42px'
+    )).toHaveLength(90);
+  });
+
+  it('omits both a cleared uptime and period', () => {
+    const output = render({ uptime: '', period: '' });
+
+    expect(output).not.toContain('99.98%');
+    expect(output).not.toContain('Last 90 days');
+    expect(output).toContain('Uptime History');
+  });
+
+  it('treats whitespace-only uptime and period as empty', () => {
+    const output = render({ uptime: '   ', period: '\t' });
+
+    expect(output).not.toContain('   ');
+    expect(output).not.toContain('Last 90 days');
+    expect(output).toContain('Uptime History');
   });
 
   it('renders correctly with optional text fields empty', () => {
