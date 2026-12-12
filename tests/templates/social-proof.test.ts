@@ -74,7 +74,7 @@ describe('saas-social-proof', () => {
     };
     const all = elements(tree(params));
 
-    expect(text(params)).toEqual(['Service title', 'Service description', 'example.com']);
+    expect(text(params)).toEqual(['Service title', 'example.com', 'Service description']);
     expect(all.some((element) => element.props?.style?.gap === '16px')).toBe(false);
   });
 

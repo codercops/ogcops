@@ -15,7 +15,7 @@ function elements(node: unknown): SatoriElement[] {
 
 /** Every string rendered anywhere in the element tree, in order. */
 function texts(node: unknown): string[] {
-  if (typeof node === 'string') return [node];
+  if (typeof node === 'string') return node ? [node] : [];
   if (Array.isArray(node)) return node.flatMap(texts);
   if (node && typeof node === 'object' && 'props' in node) {
     return texts((node as SatoriElement).props.children);
