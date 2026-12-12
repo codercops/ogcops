@@ -161,6 +161,7 @@ const template: TemplateDefinition = {
                       ...skills.map((skill, i) => {
                         const labelY = positions[i].labelY;
                         const aboveCenter = labelY < cy;
+                        const onCenterLine = Math.abs(labelY - cy) < 1;
                         return {
                           type: 'div',
                           props: {
@@ -168,7 +169,7 @@ const template: TemplateDefinition = {
                               display: 'flex',
                               position: 'absolute',
                               left: `${positions[i].labelX - 50}px`,
-                              top: `${labelY - (aboveCenter ? 26 : 10)}px`,
+                              top: `${labelY - (aboveCenter ? 26 : onCenterLine ? 30 : 10)}px`,
                               width: '100px',
                               justifyContent: 'center',
                               ...(aboveCenter ? { height: '32px', alignItems: 'flex-end' } : {}),

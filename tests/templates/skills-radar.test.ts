@@ -167,6 +167,17 @@ describe('developer-skills-radar', () => {
     expect(text?.props.style?.lineHeight).toBe('16px');
   });
 
+  it('moves the left and right labels up for a four-skill chart', () => {
+    const labels = skillLabels(tree({ skill2: 'Kubernetes', skill4: 'GraphQL', skill5: '' }));
+
+    expect(textContent(labels[1])).toContain('Kubernetes');
+    expect(textContent(labels[3])).toContain('GraphQL');
+    expect(labels[1].props.style?.top).toBe('230px');
+    expect(labels[3].props.style?.top).toBe('230px');
+    expect(labels[0].props.style?.top).toBe('54px');
+    expect(labels[2].props.style?.top).toBe('430px');
+  });
+
   it('renders all five default skills', () => {
     const rendered = tree();
     const html = renderHtml(rendered);
