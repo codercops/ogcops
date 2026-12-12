@@ -1,5 +1,5 @@
 import type { TemplateDefinition } from '../types';
-import { commonFields } from '../utils';
+import { commonFields, truncate } from '../utils';
 
 const template: TemplateDefinition = {
   id: 'developer-skills-radar',
@@ -35,12 +35,14 @@ const template: TemplateDefinition = {
     const name = String(params.name || 'Developer');
     const role = String(params.role || '');
     const skills = [
-      String(params.skill1 || 'Skill 1'),
-      String(params.skill2 || 'Skill 2'),
-      String(params.skill3 || 'Skill 3'),
-      String(params.skill4 || 'Skill 4'),
-      String(params.skill5 || 'Skill 5'),
-    ];
+      String(params.skill1 ?? 'Skill 1'),
+      String(params.skill2 ?? 'Skill 2'),
+      String(params.skill3 ?? 'Skill 3'),
+      String(params.skill4 ?? 'Skill 4'),
+      String(params.skill5 ?? 'Skill 5'),
+    ]
+      .filter((skill) => skill.trim())
+      .map((skill) => truncate(skill, 20));
     const bgColor = String(params.bgColor || '#0a0a1a');
     const accentColor = String(params.accentColor || '#E07A5F');
     const textColor = String(params.textColor || '#FFFFFF');
@@ -52,7 +54,7 @@ const template: TemplateDefinition = {
     const r = 140;
     const angleOffset = -Math.PI / 2; // Start from top
     const positions = skills.map((_, i) => {
-      const angle = angleOffset + (2 * Math.PI * i) / 5;
+      const angle = angleOffset + (2 * Math.PI * i) / skills.length;
       return {
         x: cx + r * Math.cos(angle),
         y: cy + r * Math.sin(angle),
@@ -73,115 +75,126 @@ const template: TemplateDefinition = {
         },
         children: [
           // Left: Radar chart area
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '520px',
-                height: '630px',
-                position: 'relative',
-              },
-              children: [
-                // Concentric pentagon rings (approximated with circles)
-                ...[1, 0.75, 0.5, 0.25].map((scale) => ({
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      position: 'absolute',
-                      left: `${cx - r * scale}px`,
-                      top: `${cy - r * scale}px`,
-                      width: `${r * 2 * scale}px`,
-                      height: `${r * 2 * scale}px`,
-                      borderRadius: '50%',
-                      border: `1px solid ${textColor}${scale === 1 ? '15' : '0a'}`,
-                    },
-                    children: '',
-                  },
-                })),
-                // Center dot
+          ...(skills.length
+            ? [
                 {
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
-                      position: 'absolute',
-                      left: `${cx - 4}px`,
-                      top: `${cy - 4}px`,
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      background: `${textColor}33`,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '520px',
+                      height: '630px',
+                      position: 'relative',
                     },
-                    children: '',
+                    children: [
+                      // Concentric pentagon rings (approximated with circles)
+                      ...[1, 0.75, 0.5, 0.25].map((scale) => ({
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            position: 'absolute',
+                            left: `${cx - r * scale}px`,
+                            top: `${cy - r * scale}px`,
+                            width: `${r * 2 * scale}px`,
+                            height: `${r * 2 * scale}px`,
+                            borderRadius: '50%',
+                            border: `1px solid ${textColor}${scale === 1 ? '15' : '0a'}`,
+                          },
+                          children: '',
+                        },
+                      })),
+                      // Center dot
+                      {
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            position: 'absolute',
+                            left: `${cx - 4}px`,
+                            top: `${cy - 4}px`,
+                            width: '8px',
+                            height: '8px',
+                            borderRadius: '50%',
+                            background: `${textColor}33`,
+                          },
+                          children: '',
+                        },
+                      },
+                      // Skill points (dots on the chart)
+                      ...positions.map((pos) => ({
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            position: 'absolute',
+                            left: `${pos.x - 8}px`,
+                            top: `${pos.y - 8}px`,
+                            width: '16px',
+                            height: '16px',
+                            borderRadius: '50%',
+                            background: accentColor,
+                            border: `3px solid ${bgColor}`,
+                          },
+                          children: '',
+                        },
+                      })),
+                      // Lines from center to points
+                      ...positions.map((pos) => ({
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            position: 'absolute',
+                            left: `${Math.min(cx, pos.x)}px`,
+                            top: `${cy - 1}px`,
+                            width: `${Math.abs(pos.x - cx) || 1}px`,
+                            height: '1px',
+                            background: `${accentColor}22`,
+                          },
+                          children: '',
+                        },
+                      })),
+                      // Skill labels
+                      ...skills.map((skill, i) => {
+                        const labelY = positions[i].labelY;
+                        const aboveCenter = labelY < cy;
+                        const onCenterLine = Math.abs(labelY - cy) < 1;
+                        return {
+                          type: 'div',
+                          props: {
+                            style: {
+                              display: 'flex',
+                              position: 'absolute',
+                              left: `${positions[i].labelX - 50}px`,
+                              top: `${labelY - (aboveCenter ? 26 : onCenterLine ? 30 : 10)}px`,
+                              width: '100px',
+                              justifyContent: 'center',
+                              ...(aboveCenter ? { height: '32px', alignItems: 'flex-end' } : {}),
+                            },
+                            children: {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '13px',
+                                  fontWeight: 600,
+                                  color: `${textColor}aa`,
+                                  textAlign: 'center',
+                                  ...(aboveCenter ? { lineHeight: '16px' } : {}),
+                                },
+                                children: skill,
+                              },
+                            },
+                          },
+                        };
+                      }),
+                    ],
                   },
                 },
-                // Skill points (dots on the chart)
-                ...positions.map((pos, i) => ({
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      position: 'absolute',
-                      left: `${pos.x - 8}px`,
-                      top: `${pos.y - 8}px`,
-                      width: '16px',
-                      height: '16px',
-                      borderRadius: '50%',
-                      background: accentColor,
-                      border: `3px solid ${bgColor}`,
-                    },
-                    children: '',
-                  },
-                })),
-                // Lines from center to points
-                ...positions.map((pos) => ({
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      position: 'absolute',
-                      left: `${Math.min(cx, pos.x)}px`,
-                      top: `${cy - 1}px`,
-                      width: `${Math.abs(pos.x - cx) || 1}px`,
-                      height: '1px',
-                      background: `${accentColor}22`,
-                    },
-                    children: '',
-                  },
-                })),
-                // Skill labels
-                ...skills.map((skill, i) => ({
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      position: 'absolute',
-                      left: `${positions[i].labelX - 50}px`,
-                      top: `${positions[i].labelY - 10}px`,
-                      width: '100px',
-                      justifyContent: 'center',
-                    },
-                    children: {
-                      type: 'span',
-                      props: {
-                        style: {
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          color: `${textColor}aa`,
-                          textAlign: 'center',
-                        },
-                        children: skill,
-                      },
-                    },
-                  },
-                })),
-              ],
-            },
-          },
+              ]
+            : []),
           // Right: Name + role
           {
             type: 'div',
@@ -239,62 +252,66 @@ const template: TemplateDefinition = {
                     ]
                   : []),
                 // Skill bars (horizontal)
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
-                      marginTop: '36px',
-                    },
-                    children: skills.map((skill, i) => ({
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '12px',
-                        },
-                        children: [
-                          {
-                            type: 'span',
-                            props: {
-                              style: { fontSize: '14px', color: `${textColor}88`, width: '80px' },
-                              children: skill,
-                            },
+                ...(skills.length
+                  ? [
+                      {
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '12px',
+                            marginTop: '36px',
                           },
-                          {
+                          children: skills.map((skill, i) => ({
                             type: 'div',
                             props: {
                               style: {
                                 display: 'flex',
-                                flex: 1,
-                                height: '6px',
-                                background: `${textColor}10`,
-                                borderRadius: '3px',
-                                overflow: 'hidden',
+                                alignItems: 'center',
+                                gap: '12px',
                               },
-                              children: {
-                                type: 'div',
-                                props: {
-                                  style: {
-                                    display: 'flex',
-                                    width: `${70 + (i * 7) % 30}%`,
-                                    height: '6px',
-                                    background: accentColor,
-                                    borderRadius: '3px',
+                              children: [
+                                {
+                                  type: 'span',
+                                  props: {
+                                    style: { fontSize: '14px', color: `${textColor}88`, width: '80px' },
+                                    children: skill,
                                   },
-                                  children: '',
                                 },
-                              },
+                                {
+                                  type: 'div',
+                                  props: {
+                                    style: {
+                                      display: 'flex',
+                                      flex: 1,
+                                      height: '6px',
+                                      background: `${textColor}10`,
+                                      borderRadius: '3px',
+                                      overflow: 'hidden',
+                                    },
+                                    children: {
+                                      type: 'div',
+                                      props: {
+                                        style: {
+                                          display: 'flex',
+                                          width: `${70 + (i * 7) % 30}%`,
+                                          height: '6px',
+                                          background: accentColor,
+                                          borderRadius: '3px',
+                                        },
+                                        children: '',
+                                      },
+                                    },
+                                  },
+                                },
+                              ],
                             },
-                          },
-                        ],
+                          })),
+                        },
                       },
-                    })),
-                  },
-                },
+                    ]
+                  : []),
               ],
             },
           },
