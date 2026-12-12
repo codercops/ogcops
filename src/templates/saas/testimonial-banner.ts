@@ -29,10 +29,13 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const quote = truncate(String(params.quote || 'This product completely transformed how our team works.'), 180);
-    const customerName = String(params.customerName || 'Sarah Chen');
-    const customerRole = String(params.customerRole || 'CTO at TechCorp');
+    const customerName = String(params.customerName ?? 'Sarah Chen');
+    const customerRole = String(params.customerRole ?? 'CTO at TechCorp');
+    const hasCustomerName = customerName.trim().length > 0;
+    const hasCustomerRole = customerRole.trim().length > 0;
     const rating = normalizeStarRating(params.rating, 5);
     const siteName = String(params.siteName || '');
+    const hasSiteName = siteName.trim().length > 0;
     const bgColor = String(params.bgColor || '#18181b');
     const accentColor = String(params.accentColor || '#f59e0b');
     const textColor = String(params.textColor || '#FFFFFF');
@@ -122,93 +125,115 @@ const template: TemplateDefinition = {
             },
           },
           // Bottom: customer info + site name
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: '32px',
-                borderTop: `1px solid ${textColor}12`,
-              },
-              children: [
+          ...(hasCustomerName || hasCustomerRole || hasSiteName
+            ? [
                 {
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '16px',
+                      justifyContent: 'space-between',
+                      paddingTop: '32px',
+                      borderTop: `1px solid ${textColor}12`,
                     },
                     children: [
-                      // Avatar placeholder
-                      {
-                        type: 'div',
-                        props: {
-                          style: {
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '48px',
-                            height: '48px',
-                            borderRadius: '50%',
-                            background: `${accentColor}22`,
-                            border: `2px solid ${accentColor}44`,
-                          },
-                          children: {
-                            type: 'span',
-                            props: {
-                              style: { fontSize: '18px', fontWeight: 700, color: accentColor },
-                              children: customerName.charAt(0).toUpperCase(),
+                      ...(hasCustomerName || hasCustomerRole
+                        ? [
+                            {
+                              type: 'div',
+                              props: {
+                                style: {
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '16px',
+                                },
+                                children: [
+                                  ...(hasCustomerName
+                                    ? [
+                                        {
+                                          type: 'div',
+                                          props: {
+                                            style: {
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              width: '48px',
+                                              height: '48px',
+                                              borderRadius: '50%',
+                                              background: `${accentColor}22`,
+                                              border: `2px solid ${accentColor}44`,
+                                            },
+                                            children: {
+                                              type: 'span',
+                                              props: {
+                                                style: { fontSize: '18px', fontWeight: 700, color: accentColor },
+                                                children: customerName.charAt(0).toUpperCase(),
+                                              },
+                                            },
+                                          },
+                                        },
+                                      ]
+                                    : []),
+                                  {
+                                    type: 'div',
+                                    props: {
+                                      style: {
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '2px',
+                                      },
+                                      children: [
+                                        ...(hasCustomerName
+                                          ? [
+                                              {
+                                                type: 'span',
+                                                props: {
+                                                  style: { fontSize: '16px', fontWeight: 600, color: textColor },
+                                                  children: customerName,
+                                                },
+                                              },
+                                            ]
+                                          : []),
+                                        ...(hasCustomerRole
+                                          ? [
+                                              {
+                                                type: 'span',
+                                                props: {
+                                                  style: { fontSize: '14px', color: `${textColor}66` },
+                                                  children: customerRole,
+                                                },
+                                              },
+                                            ]
+                                          : []),
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
                             },
-                          },
-                        },
-                      },
-                      // Name + role
-                      {
-                        type: 'div',
-                        props: {
-                          style: {
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '2px',
-                          },
-                          children: [
+                          ]
+                        : []),
+                      ...(hasSiteName
+                        ? [
                             {
                               type: 'span',
                               props: {
-                                style: { fontSize: '16px', fontWeight: 600, color: textColor },
-                                children: customerName,
+                                style: {
+                                  fontSize: '14px',
+                                  color: `${textColor}44`,
+                                  ...(hasCustomerName || hasCustomerRole ? {} : { marginLeft: 'auto' }),
+                                },
+                                children: siteName,
                               },
                             },
-                            {
-                              type: 'span',
-                              props: {
-                                style: { fontSize: '14px', color: `${textColor}66` },
-                                children: customerRole,
-                              },
-                            },
-                          ],
-                        },
-                      },
+                          ]
+                        : []),
                     ],
                   },
                 },
-                ...(siteName
-                  ? [
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '14px', color: `${textColor}44` },
-                          children: siteName,
-                        },
-                      },
-                    ]
-                  : []),
-              ],
-            },
-          },
+              ]
+            : []),
         ],
       },
     };
