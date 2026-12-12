@@ -42,7 +42,7 @@ const template: TemplateDefinition = {
       String(params.skill5 ?? 'Skill 5'),
     ]
       .filter((skill) => skill.trim())
-      .map((skill) => truncate(skill, 24));
+      .map((skill) => truncate(skill, 20));
     const bgColor = String(params.bgColor || '#0a0a1a');
     const accentColor = String(params.accentColor || '#E07A5F');
     const textColor = String(params.textColor || '#FFFFFF');
@@ -158,31 +158,37 @@ const template: TemplateDefinition = {
                         },
                       })),
                       // Skill labels
-                      ...skills.map((skill, i) => ({
-                        type: 'div',
-                        props: {
-                          style: {
-                            display: 'flex',
-                            position: 'absolute',
-                            left: `${positions[i].labelX - 50}px`,
-                            top: `${positions[i].labelY - 10}px`,
-                            width: '100px',
-                            justifyContent: 'center',
-                          },
-                          children: {
-                            type: 'span',
-                            props: {
-                              style: {
-                                fontSize: '13px',
-                                fontWeight: 600,
-                                color: `${textColor}aa`,
-                                textAlign: 'center',
+                      ...skills.map((skill, i) => {
+                        const labelY = positions[i].labelY;
+                        const aboveCenter = labelY < cy;
+                        return {
+                          type: 'div',
+                          props: {
+                            style: {
+                              display: 'flex',
+                              position: 'absolute',
+                              left: `${positions[i].labelX - 50}px`,
+                              top: `${labelY - (aboveCenter ? 26 : 10)}px`,
+                              width: '100px',
+                              justifyContent: 'center',
+                              ...(aboveCenter ? { height: '32px', alignItems: 'flex-end' } : {}),
+                            },
+                            children: {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '13px',
+                                  fontWeight: 600,
+                                  color: `${textColor}aa`,
+                                  textAlign: 'center',
+                                  ...(aboveCenter ? { lineHeight: '16px' } : {}),
+                                },
+                                children: skill,
                               },
-                              children: skill,
                             },
                           },
-                        },
-                      })),
+                        };
+                      }),
                     ],
                   },
                 },

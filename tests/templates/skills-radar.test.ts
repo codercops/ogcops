@@ -86,7 +86,8 @@ function expectEvenSpacing(
     .map((point) => {
       const style = point.props.style ?? {};
       const x = Number.parseFloat(String(style.left)) + offsetX;
-      const y = Number.parseFloat(String(style.top)) + offsetY;
+      const verticalOffset = style.alignItems === 'flex-end' ? 26 : offsetY;
+      const y = Number.parseFloat(String(style.top)) + verticalOffset;
       return (Math.atan2(y - centerY, x - centerX) + 2 * Math.PI) % (2 * Math.PI);
     })
     .sort((a, b) => a - b);
@@ -144,7 +145,7 @@ describe('developer-skills-radar', () => {
   it.each([40, 330])('truncates %i-character labels in the element tree', (length) => {
     const fullLabel = 'S'.repeat(length);
     const rendered = tree({ skill1: fullLabel });
-    const label = `${'S'.repeat(23)}…`;
+    const label = `${'S'.repeat(19)}…`;
     const chartLabel = skillLabels(rendered)[0];
     const html = renderHtml(rendered);
 
@@ -152,6 +153,18 @@ describe('developer-skills-radar', () => {
     expect(textContent(rendered)).not.toContain(fullLabel);
     expect(html).toContain(label);
     expect(html).not.toContain(fullLabel);
+  });
+
+  it('anchors above-center labels so a single line keeps its default vertical position', () => {
+    const topLabel = skillLabels(tree())[0];
+    const labelStyle = topLabel.props.style ?? {};
+    const text = elements(topLabel).find((element) => element.type === 'span');
+
+    expect(labelStyle.top).toBe('54px');
+    expect(labelStyle.height).toBe('32px');
+    expect(labelStyle.alignItems).toBe('flex-end');
+    expect(Number.parseFloat(String(labelStyle.top)) + 32 - 16).toBe(70);
+    expect(text?.props.style?.lineHeight).toBe('16px');
   });
 
   it('renders all five default skills', () => {
