@@ -108,6 +108,8 @@ describe('developer-skills-radar', () => {
     const labels = skillLabels(rendered);
     const bars = skillBars(rendered);
 
+    expect(labels).toHaveLength(3);
+    expect(skillDots(rendered)).toHaveLength(3);
     expect(labels.map((label) => textContent(label))).toEqual([['Frontend'], ['Backend'], ['DevOps']]);
     expectEvenSpacing(skillDots(rendered), 230, 260, 8, 8);
     expectEvenSpacing(labels, 230, 260, 50, 10);
