@@ -40,8 +40,8 @@ const template: TemplateDefinition = {
   render: (params) => {
     const rawTitle = String(params.title ?? '').trim() || 'Senior Backend Engineer';
     const titleSize = autoFontSize(rawTitle, [
-      { maxLen: 26, size: 58 },
-      { maxLen: 44, size: 50 },
+      { maxLen: 26, size: 62 },
+      { maxLen: 44, size: 52 },
       { maxLen: 64, size: 42 },
     ]);
     const title = truncate(rawTitle, 64);
@@ -49,10 +49,10 @@ const template: TemplateDefinition = {
     const company = truncate(String(params.company ?? '').trim(), 40);
     const location = truncate(String(params.location ?? '').trim(), 36);
     const doItems = [params.do1, params.do2, params.do3]
-      .map((item) => truncate(String(item ?? '').trim(), 64))
+      .map((item) => truncate(String(item ?? '').trim(), 52))
       .filter(Boolean);
     const bringItems = [params.bring1, params.bring2, params.bring3]
-      .map((item) => truncate(String(item ?? '').trim(), 64))
+      .map((item) => truncate(String(item ?? '').trim(), 52))
       .filter(Boolean);
     const siteName = truncate(String(params.siteName ?? '').trim(), 48);
 
@@ -80,7 +80,7 @@ const template: TemplateDefinition = {
           flexBasis: 0,
           minWidth: 0,
           overflow: 'hidden',
-          padding: '22px 24px',
+          padding: '28px 28px',
           borderRadius: '16px',
           border: `1px solid ${cardBorder}`,
           backgroundColor: cardBg,
@@ -90,12 +90,12 @@ const template: TemplateDefinition = {
             type: 'span',
             props: {
               style: {
-                fontSize: '15px',
+                fontSize: '18px',
                 fontWeight: 700,
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 color: accentInk,
-                marginBottom: '14px',
+                marginBottom: '18px',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -109,7 +109,7 @@ const template: TemplateDefinition = {
               style: {
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '12px',
+                gap: '16px',
               },
               children: items.map((item) => ({
                 type: 'div',
@@ -118,8 +118,10 @@ const template: TemplateDefinition = {
                     display: 'flex',
                     flexDirection: 'row',
                     alignItems: 'flex-start',
-                    gap: '12px',
+                    gap: '14px',
                     minWidth: 0,
+                    maxHeight: '62px',
+                    overflow: 'hidden',
                   },
                   children: [
                     {
@@ -127,12 +129,12 @@ const template: TemplateDefinition = {
                       props: {
                         style: {
                           display: 'flex',
-                          width: '7px',
-                          height: '7px',
+                          width: '8px',
+                          height: '8px',
                           borderRadius: '50%',
                           backgroundColor: accentInk,
                           flexShrink: 0,
-                          marginTop: '9px',
+                          marginTop: '11px',
                         },
                         children: [],
                       },
@@ -143,12 +145,12 @@ const template: TemplateDefinition = {
                         style: {
                           flex: 1,
                           minWidth: 0,
-                          fontSize: '19px',
+                          fontSize: '23px',
                           fontWeight: 500,
-                          lineHeight: 1.32,
+                          lineHeight: 1.3,
                           color: mainText,
                           overflowWrap: 'break-word',
-                          ...(/\S{24}/.test(item) ? { wordBreak: 'break-all' as const } : {}),
+                          ...(/\S{20}/.test(item) ? { wordBreak: 'break-all' as const } : {}),
                         },
                         children: item,
                       },
@@ -177,7 +179,7 @@ const template: TemplateDefinition = {
           width: '1200px',
           height: '630px',
           boxSizing: 'border-box',
-          padding: '44px 64px',
+          padding: '36px 64px',
           backgroundColor: bgColor,
           fontFamily: 'Inter, sans-serif',
           overflow: 'hidden',
@@ -195,7 +197,7 @@ const template: TemplateDefinition = {
                       gap: '16px',
                       width: '100%',
                       flexShrink: 0,
-                      marginBottom: '14px',
+                      marginBottom: '16px',
                       overflow: 'hidden',
                     },
                     children: [
@@ -267,11 +269,10 @@ const template: TemplateDefinition = {
                 flexShrink: 0,
                 fontSize: `${titleSize}px`,
                 fontWeight: 700,
-                lineHeight: 1.12,
+                lineHeight: 1.15,
                 color: mainText,
                 overflowWrap: 'break-word',
                 ...(/\S{28}/.test(title) ? { wordBreak: 'break-all' as const } : {}),
-                overflow: 'hidden',
               },
               children: title,
             },
@@ -287,7 +288,7 @@ const template: TemplateDefinition = {
                       alignItems: 'stretch',
                       gap: '24px',
                       width: '100%',
-                      marginTop: '24px',
+                      marginTop: '28px',
                       minHeight: 0,
                       overflow: 'hidden',
                     },
@@ -302,9 +303,9 @@ const template: TemplateDefinition = {
                   type: 'span',
                   props: {
                     style: {
-                      marginTop: columns.length ? '22px' : '26px',
+                      marginTop: columns.length ? '26px' : '28px',
                       flexShrink: 0,
-                      fontSize: '17px',
+                      fontSize: '18px',
                       fontWeight: 500,
                       color: mutedText,
                       whiteSpace: 'nowrap',

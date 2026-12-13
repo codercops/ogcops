@@ -152,7 +152,7 @@ describe('job-role-brief', () => {
     ]);
 
     const listContainers = elements(tree).filter(
-      (el) => el.type === 'div' && el.props.style?.flexDirection === 'column' && el.props.style?.gap === '12px',
+      (el) => el.type === 'div' && el.props.style?.flexDirection === 'column' && el.props.style?.gap === '16px',
     );
     expect(listContainers).toHaveLength(2);
     expect(listContainers[0].props.children).toHaveLength(2);
@@ -235,6 +235,7 @@ describe('job-role-brief', () => {
     const h1 = elements(tree).find((el) => el.type === 'h1');
     expect(h1).toBeDefined();
     expect(h1?.props.style?.fontSize).toBe('42px');
+    expect(h1?.props.style?.overflow).toBeUndefined();
     const renderedTitle = textContent(h1)[0];
     expect(renderedTitle.length).toBeLessThanOrEqual(64);
     expect(renderedTitle).toMatch(/…$/);
@@ -248,7 +249,7 @@ describe('job-role-brief', () => {
     expect(svg).toMatch(/^<svg/);
     const renderedLine = textContent(col).find((t) => t.startsWith('Design,'));
     expect(renderedLine).toBeDefined();
-    expect(renderedLine!.length).toBeLessThanOrEqual(64);
+    expect(renderedLine!.length).toBeLessThanOrEqual(52);
     expect(renderedLine).toMatch(/…$/);
 
     const footerNode = nodes.find(
