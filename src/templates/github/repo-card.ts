@@ -1,4 +1,4 @@
-import type { TemplateDefinition } from '../types';
+import type { SatoriElement, TemplateDefinition } from '../types';
 import { truncate, autoFontSize, commonFields, starIcon, forkIcon, flaskIcon } from '../utils';
 
 const template: TemplateDefinition = {
@@ -33,9 +33,9 @@ const template: TemplateDefinition = {
     const owner = String(params.owner || 'username');
     const repoName = String(params.repoName || 'my-awesome-project');
     const description = params.description ? truncate(String(params.description), 140) : '';
-    const stars = truncate(String(params.stars || '2.4k'), 20);
-    const forks = truncate(String(params.forks || '342'), 20);
-    const language = truncate(String(params.language || 'TypeScript'), 20);
+    const stars = truncate(String(params.stars ?? '2.4k').trim(), 20);
+    const forks = truncate(String(params.forks ?? '342').trim(), 20);
+    const language = truncate(String(params.language ?? 'TypeScript').trim(), 20);
     const languageColor = String(params.languageColor || '#3178c6');
     const bgColor = String(params.bgColor || '#0d1117');
     const textColor = String(params.textColor || '#e6edf3');
@@ -44,6 +44,43 @@ const template: TemplateDefinition = {
       { maxLen: 25, size: 40 },
       { maxLen: 40, size: 32 },
     ]);
+
+    const stat = (icon: SatoriElement, value: string, gap = '6px') => ({
+      type: 'div',
+      props: {
+        style: { display: 'flex', alignItems: 'center', gap },
+        children: [
+          icon,
+          {
+            type: 'span',
+            props: {
+              style: { fontSize: '16px', color: `${textColor}88` },
+              children: value,
+            },
+          },
+        ],
+      },
+    });
+
+    const stats = [];
+    if (language) {
+      const dot = {
+        type: 'div',
+        props: {
+          style: {
+            display: 'flex',
+            width: '14px',
+            height: '14px',
+            borderRadius: '50%',
+            background: languageColor,
+          },
+          children: [],
+        },
+      };
+      stats.push(stat(dot, language, '8px'));
+    }
+    if (stars) stats.push(stat(starIcon(16, `${textColor}66`), stars));
+    if (forks) stats.push(stat(forkIcon(16, `${textColor}66`), forks));
 
     return {
       type: 'div',
@@ -142,96 +179,23 @@ const template: TemplateDefinition = {
             : []),
           // Spacer
           { type: 'div', props: { style: { display: 'flex', flex: 1 }, children: [] } },
-          // Bottom stats row
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'center',
-                gap: '28px',
-                paddingTop: '24px',
-                borderTop: `1px solid ${textColor}15`,
-              },
-              children: [
-                // Language
+          ...(stats.length
+            ? [
                 {
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '28px',
+                      paddingTop: '24px',
+                      borderTop: `1px solid ${textColor}15`,
                     },
-                    children: [
-                      {
-                        type: 'div',
-                        props: {
-                          style: {
-                            display: 'flex',
-                            width: '14px',
-                            height: '14px',
-                            borderRadius: '50%',
-                            background: languageColor,
-                          },
-                          children: [],
-                        },
-                      },
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '16px', color: `${textColor}88` },
-                          children: language,
-                        },
-                      },
-                    ],
+                    children: stats,
                   },
                 },
-                // Stars
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    },
-                    children: [
-                      starIcon(16, `${textColor}66`),
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '16px', color: `${textColor}88` },
-                          children: stars,
-                        },
-                      },
-                    ],
-                  },
-                },
-                // Forks
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    },
-                    children: [
-                      forkIcon(16, `${textColor}66`),
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '16px', color: `${textColor}88` },
-                          children: forks,
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
+              ]
+            : []),
         ],
       },
     };
