@@ -37,9 +37,9 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const title = truncate(String(params.title || 'Simple, transparent pricing'), 60);
-    const planName = String(params.planName || 'Pro');
-    const price = truncate(String(params.price || '$29'), 12);
-    const period = String(params.period || '/month');
+    const planName = String(params.planName ?? 'Pro').trim();
+    const price = truncate(String(params.price ?? '$29').trim(), 12);
+    const period = String(params.period ?? '/month').trim();
     const features = [
       String(params.feature1 ?? 'Unlimited projects'),
       String(params.feature2 ?? 'Priority support'),
@@ -150,64 +150,74 @@ const template: TemplateDefinition = {
                     border: `1px solid ${accentColor}33`,
                   },
                   children: [
-                    // Plan badge
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          alignSelf: 'flex-start',
-                          padding: '4px 14px',
-                          borderRadius: '100px',
-                          background: accentColor,
-                          marginBottom: '20px',
-                        },
-                        children: {
-                          type: 'span',
-                          props: {
-                            style: { fontSize: '13px', fontWeight: 600, color: '#FFFFFF' },
-                            children: planName,
-                          },
-                        },
-                      },
-                    },
-                    // Price
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          alignItems: 'baseline',
-                          gap: '4px',
-                          marginBottom: '28px',
-                        },
-                        children: [
+                    ...(planName
+                      ? [
                           {
-                            type: 'span',
+                            type: 'div',
                             props: {
                               style: {
-                                fontSize: `${priceSize}px`,
-                                fontWeight: 800,
-                                color: textColor,
-                                lineHeight: 1,
-                                flexShrink: 0,
+                                display: 'flex',
+                                alignSelf: 'flex-start',
+                                padding: '4px 14px',
+                                borderRadius: '100px',
+                                background: accentColor,
+                                marginBottom: '20px',
                               },
-                              children: price,
+                              children: {
+                                type: 'span',
+                                props: {
+                                  style: { fontSize: '13px', fontWeight: 600, color: '#FFFFFF' },
+                                  children: planName,
+                                },
+                              },
                             },
                           },
+                        ]
+                      : []),
+                    ...(price
+                      ? [
                           {
-                            type: 'span',
+                            type: 'div',
                             props: {
                               style: {
-                                fontSize: '18px',
-                                color: `${textColor}55`,
+                                display: 'flex',
+                                alignItems: 'baseline',
+                                gap: '4px',
+                                marginBottom: '28px',
                               },
-                              children: period,
+                              children: [
+                                {
+                                  type: 'span',
+                                  props: {
+                                    style: {
+                                      fontSize: `${priceSize}px`,
+                                      fontWeight: 800,
+                                      color: textColor,
+                                      lineHeight: 1,
+                                      flexShrink: 0,
+                                    },
+                                    children: price,
+                                  },
+                                },
+                                ...(period
+                                  ? [
+                                      {
+                                        type: 'span',
+                                        props: {
+                                          style: {
+                                            fontSize: '18px',
+                                            color: `${textColor}55`,
+                                          },
+                                          children: period,
+                                        },
+                                      },
+                                    ]
+                                  : []),
+                              ],
                             },
                           },
-                        ],
-                      },
-                    },
+                        ]
+                      : []),
                     // Features
                     ...features.map((f) => ({
                       type: 'div',
