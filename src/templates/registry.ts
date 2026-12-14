@@ -340,11 +340,12 @@ import jobBenefits from './job/benefits';
 import jobInternship from './job/internship';
 import jobReferral from './job/referral';
 import jobNewHire from './job/new-hire';
+import jobRoleBrief from './job/role-brief';
 
 [
   jobListingCard, jobTechStackRole, jobRemoteBadge, jobCompanyCulture,
   jobSalaryHighlight, jobTeamPhoto, jobStartupHiring, jobDeveloperRole,
-  jobOpenRoles, jobInterviewProcess, jobBenefits, jobInternship, jobReferral, jobNewHire,
+  jobOpenRoles, jobInterviewProcess, jobBenefits, jobInternship, jobReferral, jobNewHire, jobRoleBrief,
 ].forEach(registerTemplate);
 
 // Tutorial

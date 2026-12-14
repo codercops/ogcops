@@ -12,3 +12,4 @@ export { default as jobBenefits } from './benefits';
 export { default as jobInternship } from './internship';
 export { default as jobReferral } from './referral';
 export { default as jobNewHire } from './new-hire';
+export { default as jobRoleBrief } from './role-brief';
