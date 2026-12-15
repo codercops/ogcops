@@ -1,5 +1,5 @@
 import type { TemplateDefinition } from '../types';
-import { commonFields, truncate } from '../utils';
+import { autoFontSize, commonFields, truncate } from '../utils';
 
 const template: TemplateDefinition = {
   id: 'developer-skills-radar',
@@ -32,8 +32,13 @@ const template: TemplateDefinition = {
     textColor: '#FFFFFF',
   },
   render: (params) => {
-    const name = String(params.name || 'Developer');
-    const role = String(params.role || '');
+    const name = truncate(String(params.name || 'Developer'), 40);
+    const role = truncate(String(params.role || ''), 50);
+    const nameSize = autoFontSize(name, [
+      { maxLen: 18, size: 48 },
+      { maxLen: 28, size: 40 },
+      { maxLen: 40, size: 34 },
+    ]);
     const skills = [
       String(params.skill1 ?? 'Skill 1'),
       String(params.skill2 ?? 'Skill 2'),
@@ -225,7 +230,7 @@ const template: TemplateDefinition = {
                   type: 'h1',
                   props: {
                     style: {
-                      fontSize: '48px',
+                      fontSize: `${nameSize}px`,
                       fontWeight: 800,
                       color: textColor,
                       lineHeight: 1.1,
@@ -245,6 +250,7 @@ const template: TemplateDefinition = {
                             color: accentColor,
                             fontWeight: 600,
                             marginTop: '12px',
+                            whiteSpace: 'nowrap',
                           },
                           children: role,
                         },
