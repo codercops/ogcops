@@ -188,4 +188,42 @@ describe('developer-skills-radar', () => {
     expect(Array.isArray(bars?.props.children) ? bars.props.children : []).toHaveLength(5);
     defaults.forEach((name) => expect(html).toContain(name));
   });
+
+  it('truncates long name and role and keeps all elements within card bounds', () => {
+    const longName = 'Alexandra Konstantinopoulou-Rivera-Vandenberg-Fitzwilliam';
+    const longRole = 'Principal Staff Distributed Systems and Cloud Infrastructure Architect';
+    const rendered = tree({ name: longName, role: longRole });
+    const html = renderHtml(rendered);
+    const heading = elements(rendered).find((element) => element.type === 'h1');
+    const roleSpan = elements(rendered).find(
+      (element) => element.type === 'span' && element.props.style?.fontSize === '20px'
+    );
+    const bars = skillBars(rendered);
+
+    expect(Array.from(String(heading?.props.children)).length).toBeLessThanOrEqual(40);
+    expect(Array.from(String(roleSpan?.props.children)).length).toBeLessThanOrEqual(50);
+    expect(heading?.props.style?.fontSize).toBe('34px');
+    expect(roleSpan?.props.style?.whiteSpace).toBe('nowrap');
+    expect(html).toContain('…');
+    expect(html).not.toContain(longName);
+    expect(html).not.toContain(longRole);
+    expect(Array.isArray(bars?.props.children) ? bars.props.children : []).toHaveLength(5);
+  });
+
+  it('renders Alexandra Konstantinopoulou-Rivera in full at the stepped size', () => {
+    const fullName = 'Alexandra Konstantinopoulou-Rivera';
+    const rendered = tree({ name: fullName });
+    const heading = elements(rendered).find((element) => element.type === 'h1');
+
+    expect(heading?.props.children).toBe(fullName);
+    expect(heading?.props.style?.fontSize).toBe('34px');
+  });
+
+  it('keeps default name size at 48px', () => {
+    const rendered = tree();
+    const heading = elements(rendered).find((element) => element.type === 'h1');
+
+    expect(heading?.props.children).toBe('Jane Smith');
+    expect(heading?.props.style?.fontSize).toBe('48px');
+  });
 });
