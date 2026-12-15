@@ -35,17 +35,17 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const title = truncate(String(params.title || 'Built for Scale'), 50);
-    const bigNumber = String(params.bigNumber || '10M+');
-    const numberLabel = String(params.numberLabel || 'requests processed daily');
-    const stat1Value = String(params.stat1Value ?? '99.9%');
-    const stat1Label = String(params.stat1Label ?? 'Uptime');
-    const stat2Value = String(params.stat2Value ?? '<50ms');
-    const stat2Label = String(params.stat2Label ?? 'Latency');
+    const bigNumber = truncate(String(params.bigNumber ?? '10M+'), 14);
+    const numberLabel = truncate(String(params.numberLabel ?? 'requests processed daily'), 70);
+    const stat1Value = truncate(String(params.stat1Value ?? '99.9%'), 12);
+    const stat1Label = truncate(String(params.stat1Label ?? 'Uptime'), 24);
+    const stat2Value = truncate(String(params.stat2Value ?? '<50ms'), 12);
+    const stat2Label = truncate(String(params.stat2Label ?? 'Latency'), 24);
     const stats = [
       { value: stat1Value, label: stat1Label },
       { value: stat2Value, label: stat2Label },
     ].filter((st) => st.value.trim() !== '');
-    const siteName = String(params.siteName || '');
+    const siteName = truncate(String(params.siteName || ''), 40);
     const bgColor = String(params.bgColor || '#0a0a0a');
     const accentColor = String(params.accentColor || '#22c55e');
     const textColor = String(params.textColor || '#FFFFFF');
@@ -97,7 +97,7 @@ const template: TemplateDefinition = {
                       {
                         type: 'span',
                         props: {
-                          style: { fontSize: '14px', color: `${textColor}44` },
+                          style: { fontSize: '14px', color: `${textColor}44`, whiteSpace: 'nowrap', flexShrink: 0 },
                           children: siteName,
                         },
                       },
@@ -117,32 +117,42 @@ const template: TemplateDefinition = {
                 flex: 1,
               },
               children: [
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '120px',
-                      fontWeight: 900,
-                      color: accentColor,
-                      lineHeight: 1,
-                      letterSpacing: '-0.04em',
-                      fontFamily: 'JetBrains Mono, monospace',
-                    },
-                    children: bigNumber,
-                  },
-                },
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '24px',
-                      fontWeight: 400,
-                      color: `${textColor}66`,
-                      marginTop: '12px',
-                    },
-                    children: numberLabel,
-                  },
-                },
+                ...(bigNumber.trim()
+                  ? [
+                      {
+                        type: 'span',
+                        props: {
+                          style: {
+                            fontSize: '120px',
+                            fontWeight: 900,
+                            color: accentColor,
+                            lineHeight: 1,
+                            letterSpacing: '-0.04em',
+                            fontFamily: 'JetBrains Mono, monospace',
+                            whiteSpace: 'nowrap',
+                          },
+                          children: bigNumber,
+                        },
+                      },
+                    ]
+                  : []),
+                ...(numberLabel.trim()
+                  ? [
+                      {
+                        type: 'span',
+                        props: {
+                          style: {
+                            fontSize: '24px',
+                            fontWeight: 400,
+                            color: `${textColor}66`,
+                            marginTop: '12px',
+                            whiteSpace: 'nowrap',
+                          },
+                          children: numberLabel,
+                        },
+                      },
+                    ]
+                  : []),
               ],
             },
           },
@@ -175,6 +185,7 @@ const template: TemplateDefinition = {
                                 fontWeight: 700,
                                 color: textColor,
                                 fontFamily: 'JetBrains Mono, monospace',
+                                whiteSpace: 'nowrap',
                               },
                               children: st.value,
                             },
@@ -184,7 +195,7 @@ const template: TemplateDefinition = {
                                 {
                                   type: 'span',
                                   props: {
-                                    style: { fontSize: '14px', color: `${textColor}55`, textTransform: 'uppercase', letterSpacing: '0.05em' },
+                                    style: { fontSize: '14px', color: `${textColor}55`, textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' },
                                     children: st.label,
                                   },
                                 },
