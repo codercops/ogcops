@@ -29,4 +29,32 @@ describe('github-stars-banner', () => {
   it('leaves out a growth of only spaces', () => {
     expect(text({ growth: '   ' })).not.toContain('↑');
   });
+
+  it('shows the star count, label, and growth pill by default', () => {
+    const shown = text({});
+
+    expect(shown).toContain('12,847');
+    expect(shown).toContain('GitHub Stars');
+    expect(shown).toContain('+2.4k this month');
+  });
+
+  it('hides the star count and GitHub Stars label when cleared while keeping star icon and growth pill', () => {
+    const root = template.render({ ...template.defaults, starCount: '' }) as SatoriElement;
+    const shown = textContent(root);
+    const rightCol = (root.props.children as SatoriElement[])[2];
+    const rightChildren = rightCol.props.children as SatoriElement[];
+
+    expect(shown).not.toContain('12,847');
+    expect(shown).not.toContain('GitHub Stars');
+    expect(shown).toContain('+2.4k this month');
+    expect(rightChildren[0].props.children).toHaveProperty('type', 'svg');
+  });
+
+  it('treats a spaces-only star count as cleared', () => {
+    const shown = text({ starCount: '   ' });
+
+    expect(shown).not.toContain('12,847');
+    expect(shown).not.toContain('GitHub Stars');
+    expect(shown).toContain('+2.4k this month');
+  });
 });
