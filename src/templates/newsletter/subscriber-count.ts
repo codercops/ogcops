@@ -27,7 +27,7 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const title = truncate(String(params.title || 'Join the Community'), 60);
-    const subscriberCount = String(params.subscriberCount || '50,000+');
+    const subscriberCount = String(params.subscriberCount ?? '50,000+').trim();
     const description = String(params.description || '');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0a0a0a');
@@ -69,19 +69,23 @@ const template: TemplateDefinition = {
               ]
             : []),
           // Large subscriber number
-          {
-            type: 'span',
-            props: {
-              style: {
-                fontSize: '120px',
-                fontWeight: 900,
-                color: textColor,
-                lineHeight: 1,
-                fontFamily: 'JetBrains Mono, monospace',
-              },
-              children: subscriberCount,
-            },
-          },
+          ...(subscriberCount
+            ? [
+                {
+                  type: 'span',
+                  props: {
+                    style: {
+                      fontSize: '120px',
+                      fontWeight: 900,
+                      color: textColor,
+                      lineHeight: 1,
+                      fontFamily: 'JetBrains Mono, monospace',
+                    },
+                    children: subscriberCount,
+                  },
+                },
+              ]
+            : []),
           // Description
           ...(description
             ? [
