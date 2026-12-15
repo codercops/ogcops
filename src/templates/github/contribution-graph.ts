@@ -30,7 +30,7 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Open Source Contributor'), 50);
     const description = params.description ? truncate(String(params.description), 120) : '';
-    const contributions = String(params.contributions || '2,847');
+    const contributions = String(params.contributions ?? '2,847').trim();
     const year = String(params.year || '2026');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0d1117');
@@ -162,39 +162,43 @@ const template: TemplateDefinition = {
                   },
                 },
                 // Contribution count
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      gap: '12px',
-                      marginBottom: '8px',
-                    },
-                    children: [
+                ...(contributions
+                  ? [
                       {
-                        type: 'span',
+                        type: 'div',
                         props: {
                           style: {
-                            fontSize: '64px',
-                            fontWeight: 800,
-                            color: accentColor,
-                            fontFamily: 'JetBrains Mono, monospace',
-                            lineHeight: 1,
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            gap: '12px',
+                            marginBottom: '8px',
                           },
-                          children: contributions,
+                          children: [
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '64px',
+                                  fontWeight: 800,
+                                  color: accentColor,
+                                  fontFamily: 'JetBrains Mono, monospace',
+                                  lineHeight: 1,
+                                },
+                                children: contributions,
+                              },
+                            },
+                            {
+                              type: 'span',
+                              props: {
+                                style: { fontSize: '20px', color: `${textColor}55` },
+                                children: 'contributions',
+                              },
+                            },
+                          ],
                         },
                       },
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '20px', color: `${textColor}55` },
-                          children: 'contributions',
-                        },
-                      },
-                    ],
-                  },
-                },
+                    ]
+                  : []),
                 // Title
                 {
                   type: 'h1',

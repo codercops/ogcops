@@ -30,7 +30,7 @@ const template: TemplateDefinition = {
   render: (params) => {
     const repoName = String(params.repoName || 'my-project');
     const description = params.description ? truncate(String(params.description), 120) : '';
-    const starCount = String(params.starCount || '12,847');
+    const starCount = String(params.starCount ?? '12,847').trim();
     const growth = String(params.growth ?? '+2.4k this month').trim();
     const rank = String(params.rank || '');
     const bgColor = String(params.bgColor || '#0d1117');
@@ -160,34 +160,38 @@ const template: TemplateDefinition = {
                     children: starIcon(48, accentColor),
                   },
                 },
-                // Count
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '72px',
-                      fontWeight: 900,
-                      color: textColor,
-                      lineHeight: 1,
-                      fontFamily: 'JetBrains Mono, monospace',
-                    },
-                    children: starCount,
-                  },
-                },
-                // Label
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '16px',
-                      color: `${textColor}55`,
-                      marginTop: '8px',
-                      letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
-                    },
-                    children: 'GitHub Stars',
-                  },
-                },
+                ...(starCount
+                  ? [
+                      // Count
+                      {
+                        type: 'span',
+                        props: {
+                          style: {
+                            fontSize: '72px',
+                            fontWeight: 900,
+                            color: textColor,
+                            lineHeight: 1,
+                            fontFamily: 'JetBrains Mono, monospace',
+                          },
+                          children: starCount,
+                        },
+                      },
+                      // Label
+                      {
+                        type: 'span',
+                        props: {
+                          style: {
+                            fontSize: '16px',
+                            color: `${textColor}55`,
+                            marginTop: '8px',
+                            letterSpacing: '0.05em',
+                            textTransform: 'uppercase',
+                          },
+                          children: 'GitHub Stars',
+                        },
+                      },
+                    ]
+                  : []),
                 // Growth indicator
                 ...(growth
                   ? [
