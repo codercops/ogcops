@@ -190,11 +190,52 @@ describe('analyzeMeta', () => {
     expect(result.score).toBe(100);
   });
 
-  it('prefers the HTML title when both title sources are present', () => {
-    const result = analyzeMeta({ ...full, ogTitle: longTitle });
+  it('warns about a long og:title when a normal HTML title is present', () => {
+    const result = analyzeMeta({ ...full, ogTitle: 'A'.repeat(116) });
 
-    expect(result.issues).toEqual([]);
-    expect(result.score).toBe(100);
+    expect(result.issues).toEqual([
+      { severity: 'warning', tag: 'og:title', message: 'og:title is 116 chars (recommended: under 70)' },
+    ]);
+    expect(result.score).toBe(95);
+  });
+
+  it('warns about a long og:description when a normal description is present', () => {
+    const result = analyzeMeta({ ...full, ogDescription: 'A'.repeat(418) });
+
+    expect(result.issues).toEqual([
+      { severity: 'warning', tag: 'og:description', message: 'og:description is 418 chars (recommended: under 160)' },
+    ]);
+    expect(result.score).toBe(97);
+  });
+
+  it('warns once for identical long HTML and Open Graph titles', () => {
+    const sameLongTitle = 'A'.repeat(116);
+    const result = analyzeMeta({ ...full, title: sameLongTitle, ogTitle: sameLongTitle });
+
+    expect(result.issues).toEqual([
+      { severity: 'warning', tag: 'title', message: 'Title is 116 chars (recommended: under 70)' },
+    ]);
+    expect(result.score).toBe(95);
+  });
+
+  it('warns separately when both HTML and Open Graph titles are long and different', () => {
+    const result = analyzeMeta({ ...full, title: 'A'.repeat(80), ogTitle: 'B'.repeat(116) });
+
+    expect(result.issues).toEqual([
+      { severity: 'warning', tag: 'title', message: 'Title is 80 chars (recommended: under 70)' },
+      { severity: 'warning', tag: 'og:title', message: 'og:title is 116 chars (recommended: under 70)' },
+    ]);
+    expect(result.score).toBe(90);
+  });
+
+  it('does not duplicate the description warning when HTML and Open Graph descriptions match', () => {
+    const sameLongDescription = 'A'.repeat(170);
+    const result = analyzeMeta({ ...full, description: sameLongDescription, ogDescription: sameLongDescription });
+
+    expect(result.issues).toEqual([
+      { severity: 'warning', tag: 'description', message: 'Description is 170 chars (recommended: under 160)' },
+    ]);
+    expect(result.score).toBe(97);
   });
 
   it.each([
