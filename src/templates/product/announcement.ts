@@ -32,9 +32,11 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Your Product Name'), 50);
     const description = params.description ? truncate(String(params.description), 120) : '';
-    const prefix = String(params.prefix || 'Introducing');
+    const prefix = String(params.prefix ?? 'Introducing');
+    const showPrefix = prefix.trim().length > 0;
     const launchDate = String(params.launchDate || '');
-    const version = String(params.version || '');
+    const version = String(params.version ?? '');
+    const showVersion = version.trim().length > 0;
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#0c0c1d');
     const accentColor = String(params.accentColor || '#f59e0b');
@@ -101,61 +103,69 @@ const template: TemplateDefinition = {
               },
               children: [
                 // Top row: prefix + version badge + date
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '16px',
-                      marginBottom: '20px',
-                    },
-                    children: [
-                      // Prefix text
+                ...(showPrefix || showVersion
+                  ? [
                       {
-                        type: 'span',
+                        type: 'div',
                         props: {
                           style: {
-                            fontSize: '18px',
-                            fontWeight: 500,
-                            color: accentColor,
-                            fontStyle: 'italic',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '16px',
+                            marginBottom: '20px',
                           },
-                          children: prefix,
+                          children: [
+                            // Prefix text
+                            ...(showPrefix
+                              ? [
+                                  {
+                                    type: 'span',
+                                    props: {
+                                      style: {
+                                        fontSize: '18px',
+                                        fontWeight: 500,
+                                        color: accentColor,
+                                        fontStyle: 'italic',
+                                      },
+                                      children: prefix,
+                                    },
+                                  },
+                                ]
+                              : []),
+                            // Version badge
+                            ...(showVersion
+                              ? [
+                                  {
+                                    type: 'div',
+                                    props: {
+                                      style: {
+                                        display: 'flex',
+                                        padding: '4px 14px',
+                                        borderRadius: '100px',
+                                        background: `${accentColor}22`,
+                                        border: `1px solid ${accentColor}44`,
+                                      },
+                                      children: {
+                                        type: 'span',
+                                        props: {
+                                          style: {
+                                            fontSize: '13px',
+                                            fontWeight: 600,
+                                            color: accentColor,
+                                            fontFamily: 'JetBrains Mono, monospace',
+                                          },
+                                          children: version,
+                                        },
+                                      },
+                                    },
+                                  },
+                                ]
+                              : []),
+                          ],
                         },
                       },
-                      // Version badge
-                      ...(version
-                        ? [
-                            {
-                              type: 'div',
-                              props: {
-                                style: {
-                                  display: 'flex',
-                                  padding: '4px 14px',
-                                  borderRadius: '100px',
-                                  background: `${accentColor}22`,
-                                  border: `1px solid ${accentColor}44`,
-                                },
-                                children: {
-                                  type: 'span',
-                                  props: {
-                                    style: {
-                                      fontSize: '13px',
-                                      fontWeight: 600,
-                                      color: accentColor,
-                                      fontFamily: 'JetBrains Mono, monospace',
-                                    },
-                                    children: version,
-                                  },
-                                },
-                              },
-                            },
-                          ]
-                        : []),
-                    ],
-                  },
-                },
+                    ]
+                  : []),
                 // Title
                 {
                   type: 'h1',
