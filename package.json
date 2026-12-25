@@ -41,6 +41,9 @@
   },
   "overrides": {
     "sharp": "^0.35.5",
-    "undici@7": "^7.30.1"
+    "undici@7": "^7.30.1",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0"
   }
 }
