@@ -147,6 +147,14 @@ describe('saas-api-endpoint', () => {
     expect(text({ description: 'b'.repeat(500) })).toContain('b'.repeat(83) + '…');
   });
 
+  it.each(['', '   '])('hides the site name when cleared to %j', (siteName) => {
+    expect(text({ siteName })).not.toContain('Acme API');
+  });
+
+  it('renders the default site name unchanged', () => {
+    expect(text({})).toContain('Acme API');
+  });
+
   describe('editor download response fields', () => {
     it('keeps the status default and an empty example when query fields are omitted', () => {
       const params = serverParams(new URLSearchParams({ template: apiEndpoint.id }));
