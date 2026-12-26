@@ -31,7 +31,7 @@ const template: TemplateDefinition = {
     const title = truncate(String(params.title || 'Breaking: AI Agents Now Write Production Code'), 80);
     const description = params.description ? truncate(String(params.description), 140) : '';
     const headline2 = String(params.headline2 || '');
-    const siteName = String(params.siteName || 'THE DAILY DEV');
+    const siteName = String(params.siteName ?? 'THE DAILY DEV').trim();
     const date = String(params.date || '');
     const bgColor = String(params.bgColor || '#FDF8F0');
     const accentColor = String(params.accentColor || '#1a1a1a');
@@ -69,7 +69,7 @@ const template: TemplateDefinition = {
                 marginBottom: '8px',
               },
               children: [
-                {
+                ...(siteName ? [{
                   type: 'span',
                   props: {
                     style: {
@@ -81,7 +81,7 @@ const template: TemplateDefinition = {
                     },
                     children: siteName,
                   },
-                },
+                }] : []),
                 ...(date
                   ? [
                       {
