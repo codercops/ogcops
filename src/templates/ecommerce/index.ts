@@ -12,3 +12,4 @@ export { default as ecommerceOrderStatus } from './order-status';
 export { default as ecommerceGiftCard } from './gift-card';
 export { default as ecommerceBackInStock } from './back-in-stock';
 export { default as ecommerceRatingBreakdown } from './rating-breakdown';
+export { default as ecommerceShippingCutoff } from './shipping-cutoff';

@@ -316,6 +316,7 @@ import ecommerceOrderStatus from './ecommerce/order-status';
 import ecommerceGiftCard from './ecommerce/gift-card';
 import ecommerceBackInStock from './ecommerce/back-in-stock';
 import ecommerceRatingBreakdown from './ecommerce/rating-breakdown';
+import ecommerceShippingCutoff from './ecommerce/shipping-cutoff';
 
 [
   ecommerceProductCard, ecommerceSaleBanner, ecommerceCollection, ecommerceReviewHighlight,
@@ -323,6 +324,7 @@ import ecommerceRatingBreakdown from './ecommerce/rating-breakdown';
   ecommerceCouponCode, ecommerceOrderStatus, ecommerceBundleDeal, ecommerceGiftCard,
   ecommerceBackInStock,
   ecommerceRatingBreakdown,
+  ecommerceShippingCutoff,
 ].forEach(registerTemplate);
 
 // Job
