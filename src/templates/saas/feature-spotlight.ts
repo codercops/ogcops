@@ -30,7 +30,12 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Instant Collaboration'), 50);
     const description = params.description ? truncate(String(params.description), 150) : '';
-    const featureIcon = String(params.featureIcon || '\u26A1');
+    const featureIcon = truncate(String(params.featureIcon || '\u26A1'), 4);
+    const featureIconSize = autoFontSize(featureIcon, [
+      { maxLen: 2, size: 72 },
+      { maxLen: 3, size: 48 },
+      { maxLen: 4, size: 36 },
+    ]);
     const featureLabel = String(params.featureLabel ?? 'NEW FEATURE');
     const showFeatureLabel = featureLabel.trim().length > 0;
     const siteName = String(params.siteName || '');
@@ -102,7 +107,11 @@ const template: TemplateDefinition = {
                     : {
                         type: 'span',
                         props: {
-                          style: { fontSize: '72px' },
+                          style: {
+                            fontSize: `${featureIconSize}px`,
+                            color: accentColor,
+                            whiteSpace: 'nowrap',
+                          },
                           children: featureIcon,
                         },
                       },
