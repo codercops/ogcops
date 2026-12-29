@@ -34,8 +34,9 @@ const template: TemplateDefinition = {
     textColor: '#cdd6f4',
   },
   render: (params) => {
-    const title = String(params.title || 'my-project');
-    const fileName = String(params.fileName || 'index.ts');
+    const title = truncate(String(params.title || 'my-project'), 80);
+    const rawFileName = params.fileName == null ? 'index.ts' : String(params.fileName);
+    const fileName = rawFileName.trim() === '' ? '' : truncate(rawFileName, 90);
     const codeLines = [
       String(params.codeLine1 || ''),
       String(params.codeLine2 || ''),
@@ -87,6 +88,7 @@ const template: TemplateDefinition = {
                 color: accentColor,
                 fontFamily: 'JetBrains Mono, monospace',
                 marginBottom: '20px',
+                whiteSpace: 'nowrap',
               },
               children: title,
             },
@@ -120,8 +122,10 @@ const template: TemplateDefinition = {
                       { type: 'div', props: { style: { display: 'flex', width: '12px', height: '12px', borderRadius: '50%', background: '#ff5f57', marginRight: '8px' } } },
                       { type: 'div', props: { style: { display: 'flex', width: '12px', height: '12px', borderRadius: '50%', background: '#febc2e', marginRight: '8px' } } },
                       { type: 'div', props: { style: { display: 'flex', width: '12px', height: '12px', borderRadius: '50%', background: '#28c840', marginRight: '20px' } } },
-                      // Tab
-                      {
+                      // Tab (hidden when File Name is blank, height kept)
+                      fileName === ''
+                        ? { type: 'div', props: { style: { display: 'flex', height: '29px' } } }
+                        : {
                         type: 'div',
                         props: {
                           style: {
@@ -130,6 +134,7 @@ const template: TemplateDefinition = {
                             padding: '6px 16px',
                             borderRadius: '6px 6px 0 0',
                             background: editorBg,
+                            whiteSpace: 'nowrap',
                           },
                           children: {
                             type: 'span',
