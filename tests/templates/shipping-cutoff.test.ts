@@ -27,8 +27,10 @@ const render = (overrides: Record<string, unknown> = {}) =>
 
 const optionLines = (rendered: unknown) =>
   elements(rendered).filter(
-    (element) => element.type === 'div' && element.props.style?.gap === '8px',
+    (element) => element.type === 'div' && element.props.style?.gap === '10px',
   );
+
+const optionLineText = (line: SatoriElement) => textContent(line).join(' ');
 
 describe('ecommerce-shipping-cutoff', () => {
   it('is exported and registered exactly once in E-commerce', () => {
@@ -98,52 +100,82 @@ describe('ecommerce-shipping-cutoff', () => {
   });
 
   it('defaults render month, day, heading, three options, note and store name', () => {
-    const values = textContent(render());
+    const rendered = render();
+    const values = textContent(rendered);
     expect(values).toContain('DEC');
     expect(values).toContain('18');
-    expect(values).toContain('Shipping Cutoff');
-    expect(values).toContain('Standard - Order by Dec 15');
-    expect(values).toContain('Express - Order by Dec 19');
-    expect(values).toContain('Next day - Order by Dec 21');
+    expect(values).toContain('Last day to order for holiday delivery');
     expect(values).toContain('Free gift wrap on every order');
     expect(values).toContain('store.example.com');
-    expect(optionLines(render())).toHaveLength(3);
+    const lines = optionLines(rendered);
+    expect(lines).toHaveLength(3);
+    expect(lines.map(optionLineText)).toEqual([
+      'Standard - Order by Dec 15',
+      'Express - Order by Dec 19',
+      'Next day - Order by Dec 21',
+    ]);
   });
 
   it('skips a blank cutoff without leaving a gap', () => {
     const rendered = render({ method1: 'Standard', cutoff1: '' });
     const values = textContent(rendered);
     expect(values).not.toContain('Standard');
-    expect(values).toContain('Express - Order by Dec 19');
-    expect(values).toContain('Next day - Order by Dec 21');
-    expect(optionLines(rendered)).toHaveLength(2);
+    expect(optionLines(rendered).map(optionLineText)).toEqual([
+      'Express - Order by Dec 19',
+      'Next day - Order by Dec 21',
+    ]);
   });
 
   it('renders a cutoff alone when the method is blank', () => {
     const rendered = render({ method2: '', cutoff2: 'Store pickup' });
-    const lines = optionLines(rendered).map((line) => textContent(line)[0]);
+    const lines = optionLines(rendered).map(optionLineText);
     expect(lines).toContain('Store pickup');
     expect(lines.every((line) => !line.startsWith(' - '))).toBe(true);
     expect(textContent(rendered)).toContain('Store pickup');
   });
 
-  it('centers the heading and note when no options render', () => {
+  it('left-aligns and vertically centers the heading and note when no options render', () => {
     const rendered = render({
       method1: '', cutoff1: '',
       method2: '', cutoff2: '',
       method3: '', cutoff3: '',
     });
     const rightColumn = elements(rendered).find(
-      (element) => element.type === 'div' && element.props.style?.flex != null,
+      (element) => element.type === 'div' && element.props.style?.alignSelf === 'stretch',
     );
-    expect(rightColumn?.props.style.justifyContent).toBe('center');
-    expect(rightColumn?.props.style.alignItems).toBe('center');
-    expect(textContent(rendered)).toContain('Shipping Cutoff');
+    expect(rightColumn?.props.style.alignItems).toBe('flex-start');
+    const content = elements(rightColumn).find(
+      (element) => element.type === 'div' && element.props.style?.justifyContent === 'center',
+    );
+    expect(content?.props.style.alignItems).toBe('flex-start');
+    expect(content?.props.style.flex).toBe(1);
+    expect(textContent(rendered)).toContain('Last day to order for holiday delivery');
     expect(textContent(rendered)).toContain('Free gift wrap on every order');
     expect(optionLines(rendered)).toHaveLength(0);
   });
 
-  it('truncates a long heading with autoFontSize first, then truncates long method and cutoff lines', () => {
+  it('keeps the store name at the bottom of the card in every case', () => {
+    for (const overrides of [
+      {},
+      { method1: '', cutoff1: '', method2: '', cutoff2: '', method3: '', cutoff3: '' },
+    ]) {
+      const rendered = render(overrides);
+      const rightColumn = elements(rendered).find(
+        (element) => element.type === 'div' && element.props.style?.alignSelf === 'stretch',
+      );
+      expect(rightColumn?.props.style.alignSelf).toBe('stretch');
+      const content = elements(rightColumn).find(
+        (element) => element.type === 'div' && element.props.style?.flex === 1,
+      );
+      expect(content?.props.style.flex).toBe(1);
+      const children = rightColumn?.props.children as unknown[];
+      const siteRow = children[children.length - 1] as SatoriElement;
+      expect(siteRow.props.style.marginTop).toBe('24px');
+      expect(textContent(siteRow)).toContain('store.example.com');
+    }
+  });
+
+  it('truncates a long heading with autoFontSize first, then truncates method and cutoff separately', () => {
     const rendered = render({
       title: 'A'.repeat(120),
       method1: 'B'.repeat(60),
@@ -151,22 +183,82 @@ describe('ecommerce-shipping-cutoff', () => {
     });
     const heading = elements(rendered).find((element) => element.type === 'h1');
     expect(textContent(heading)[0]).toBe(`${'A'.repeat(49)}…`);
-    expect(heading?.props.style?.fontSize).toBe('26px');
-    const lines = optionLines(rendered).map((line) => textContent(line)[0]);
-    expect(lines[0]).toHaveLength(44);
-    expect(lines[0]).toMatch(/…$/);
+    expect(heading?.props.style?.fontSize).toBe('32px');
+    const lines = optionLines(rendered);
+    const spans = elements(lines[0]).filter((element) => element.type === 'span');
+    expect(textContent(spans[0])[0]).toBe(`${'B'.repeat(23)}…`);
+    expect(textContent(spans[2])[0]).toBe(`${'C'.repeat(25)}…`);
+    expect(lines[0].props.style.whiteSpace).toBe('nowrap');
+    expect(spans[0].props.style.whiteSpace).toBe('nowrap');
+    expect(spans[2].props.style.whiteSpace).toBe('nowrap');
   });
 
-  it('keeps the three-letter month and two-digit day at fixed sizes so they always fit', () => {
+  it('uses readable type sizes for the heading, options, note and store name', () => {
     const rendered = render();
-    const month = elements(rendered).find(
+    const heading = elements(rendered).find((element) => element.type === 'h1');
+    expect(heading?.props.style?.fontSize).toBe('40px');
+    const optionSpans = elements(optionLines(rendered)[0]).filter(
+      (element) => element.type === 'span',
+    );
+    expect(optionSpans[0].props.style?.fontSize).toBe('26px');
+    const note = elements(rendered).find((element) => element.type === 'p');
+    expect(note?.props.style?.fontSize).toBe('22px');
+    const siteName = elements(rendered).find(
+      (element) => element.type === 'span' && textContent(element)[0] === 'store.example.com',
+    );
+    expect(siteName?.props.style?.fontSize).toBe('18px');
+  });
+
+  it('uses a 48px heading for short titles', () => {
+    const rendered = render({ title: 'Holiday deadline' });
+    const heading = elements(rendered).find((element) => element.type === 'h1');
+    expect(heading?.props.style?.fontSize).toBe('48px');
+  });
+
+  it('caps month and day, draws a calendar block that cannot shrink, and keeps cleared values empty', () => {
+    const long = render({ month: 'DECEMBER', day: '1234' });
+    const values = textContent(long);
+    expect(values).toContain('DEC');
+    expect(values).toContain('12');
+    expect(values).not.toContain('DECEMBER');
+    expect(values).not.toContain('1234');
+
+    const month = elements(long).find(
       (element) => element.type === 'span' && textContent(element)[0] === 'DEC',
     );
-    const day = elements(rendered).find(
-      (element) => element.type === 'span' && textContent(element)[0] === '18',
+    const day = elements(long).find(
+      (element) => element.type === 'span' && textContent(element)[0] === '12',
     );
     expect(month?.props.style?.fontSize).toBe('32px');
     expect(day?.props.style?.fontSize).toBe('110px');
+
+    const dateBlock = elements(long).find(
+      (element) => element.type === 'div' && element.props.style?.flexShrink === 0,
+    );
+    expect(dateBlock?.props.style?.flexShrink).toBe(0);
+    expect(dateBlock?.props.style?.border).toContain('3px solid');
+    expect(dateBlock?.props.style?.borderRadius).toBe('24px');
+    expect(dateBlock?.props.style?.backgroundColor).toBeTruthy();
+
+    const clearedBoth = render({
+      month: '', day: '',
+      method1: '', cutoff1: '', method2: '', cutoff2: '', method3: '', cutoff3: '',
+    });
+    expect(textContent(clearedBoth)).not.toContain('DEC');
+    expect(textContent(clearedBoth)).not.toContain('18');
+    expect(
+      elements(clearedBoth).find(
+        (element) => element.type === 'div' && element.props.style?.flexShrink === 0,
+      ),
+    ).toBeUndefined();
+
+    const clearedMonth = render({ month: '' });
+    expect(textContent(clearedMonth)).not.toContain('DEC');
+    expect(textContent(clearedMonth)).toContain('18');
+
+    const clearedDay = render({ day: '' });
+    expect(textContent(clearedDay)).toContain('DEC');
+    expect(textContent(clearedDay)).not.toContain('18');
   });
 
   it('keeps title, day, options, note and month readable on a light background', () => {
