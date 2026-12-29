@@ -139,7 +139,6 @@ const template: TemplateDefinition = {
     const foreground = lightBg && isLightColor(textColor) ? '#111111' : textColor;
     const accentInk = lightBg ? mixColors(accentColor, '#000000', 0.45) : accentColor;
 
-    const hasOptions = options.length > 0;
     const hasDate = month !== '' || day !== '';
 
     return {
@@ -239,7 +238,7 @@ const template: TemplateDefinition = {
                       flex: 1,
                       width: '100%',
                       minWidth: 0,
-                      justifyContent: hasOptions ? 'flex-start' : 'center',
+                      justifyContent: 'center',
                       alignItems: 'flex-start',
                     },
                     children: [
