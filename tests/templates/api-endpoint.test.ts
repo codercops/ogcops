@@ -147,8 +147,25 @@ describe('saas-api-endpoint', () => {
     expect(text({ description: 'b'.repeat(500) })).toContain('b'.repeat(83) + '…');
   });
 
-  it.each(['', '   '])('hides the site name when cleared to %j', (siteName) => {
-    expect(text({ siteName })).not.toContain('Acme API');
+  it.each(['', '   '])('hides the site name when cleared to %j without moving the endpoint', async (siteName) => {
+    const shown = text({ siteName });
+    expect(shown[0]).toBe('GET');
+    expect(shown).not.toContain('Acme API');
+
+    const nodes: SatoriNode[] = [];
+    const defaultNodes: SatoriNode[] = [];
+    await satori(tree({ siteName }) as any, {
+      width: 1200, height: 630, fonts, onNodeDetected: (node) => nodes.push(node),
+    });
+    await satori(tree() as any, {
+      width: 1200, height: 630, fonts, onNodeDetected: (node) => defaultNodes.push(node),
+    });
+    const pill = nodes.find((node) => node.type === 'div' && node.textContent === 'GET')!;
+    const defaultPill = defaultNodes.find((node) => node.type === 'div' && node.textContent === 'GET')!;
+    expect(pill.top).toBe(defaultPill.top);
+    const description = nodes.find((node) => node.textContent === apiEndpoint.defaults.description)!;
+    const defaultDescription = defaultNodes.find((node) => node.textContent === apiEndpoint.defaults.description)!;
+    expect(description.top).toBe(defaultDescription.top);
   });
 
   it('renders the default site name unchanged', () => {

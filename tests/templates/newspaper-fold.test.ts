@@ -20,6 +20,7 @@ describe('newsletter-newspaper-fold', () => {
 
   it.each(['', '   '])('hides the masthead name when site name is cleared to %j, keeping the date', (siteName) => {
     const shown = text({ siteName });
+    expect(shown[0]).toBe('Wednesday, January 15, 2026');
     expect(shown).not.toContain('THE DAILY DEV');
     expect(shown).toContain('Wednesday, January 15, 2026');
   });
