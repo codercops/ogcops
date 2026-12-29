@@ -93,7 +93,7 @@ const template: TemplateDefinition = {
     commonFields.textColor,
   ],
   defaults: {
-    title: 'Shipping Cutoff',
+    title: 'Last day to order for holiday delivery',
     month: 'DEC',
     day: '18',
     method1: 'Standard',
@@ -111,21 +111,21 @@ const template: TemplateDefinition = {
   render: (params) => {
     const rawTitle = String(params.title ?? '').trim();
     const titleSize = autoFontSize(rawTitle, [
-      { maxLen: 24, size: 40 },
-      { maxLen: 38, size: 32 },
-      { maxLen: 50, size: 26 },
+      { maxLen: 24, size: 48 },
+      { maxLen: 38, size: 40 },
+      { maxLen: 50, size: 32 },
     ]);
-    const title = truncate(rawTitle || 'Shipping Cutoff', 50);
+    const title = truncate(rawTitle || 'Last day to order for holiday delivery', 50);
 
-    const month = String(params.month ?? 'DEC').trim().toUpperCase() || 'DEC';
-    const day = String(params.day ?? '18').trim() || '18';
+    const month = Array.from(String(params.month ?? '').trim().toUpperCase()).slice(0, 3).join('').trim();
+    const day = Array.from(String(params.day ?? '').trim()).slice(0, 2).join('').trim();
 
-    const options: string[] = [];
+    const options: { method: string; cutoff: string }[] = [];
     for (const index of [1, 2, 3]) {
       const method = String(params[`method${index}`] ?? '').trim();
       const cutoff = String(params[`cutoff${index}`] ?? '').trim();
       if (cutoff === '') continue;
-      options.push(method ? `${method} - ${cutoff}` : cutoff);
+      options.push({ method, cutoff });
     }
 
     const note = truncate(String(params.note ?? '').trim(), 90);
@@ -140,6 +140,7 @@ const template: TemplateDefinition = {
     const accentInk = lightBg ? mixColors(accentColor, '#000000', 0.45) : accentColor;
 
     const hasOptions = options.length > 0;
+    const hasDate = month !== '' || day !== '';
 
     return {
       type: 'div',
@@ -158,45 +159,64 @@ const template: TemplateDefinition = {
         },
         children: [
           // Left: calendar date block, month above and large day below.
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                minWidth: 0,
-              },
-              children: [
+          ...(hasDate
+            ? [
                 {
-                  type: 'span',
+                  type: 'div',
                   props: {
                     style: {
-                      fontSize: '32px',
-                      fontWeight: 800,
-                      color: accentInk,
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase' as const,
-                      lineHeight: 1.2,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      width: '220px',
+                      padding: '28px 32px',
+                      boxSizing: 'border-box',
+                      borderRadius: '24px',
+                      border: `3px solid ${accentInk}`,
+                      backgroundColor: `${accentInk}14`,
                     },
-                    children: month,
+                    children: [
+                      ...(month
+                        ? [
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '32px',
+                                  fontWeight: 800,
+                                  color: accentInk,
+                                  letterSpacing: '0.1em',
+                                  textTransform: 'uppercase' as const,
+                                  lineHeight: 1.2,
+                                },
+                                children: month,
+                              },
+                            },
+                          ]
+                        : []),
+                      ...(day
+                        ? [
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '110px',
+                                  fontWeight: 900,
+                                  color: foreground,
+                                  lineHeight: 1,
+                                },
+                                children: day,
+                              },
+                            },
+                          ]
+                        : []),
+                    ],
                   },
                 },
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '110px',
-                      fontWeight: 900,
-                      color: foreground,
-                      lineHeight: 1,
-                    },
-                    children: day,
-                  },
-                },
-              ],
-            },
-          },
+              ]
+            : []),
           // Right: heading, shipping option lines, optional note, store name.
           {
             type: 'div',
@@ -205,67 +225,121 @@ const template: TemplateDefinition = {
                 display: 'flex',
                 flexDirection: 'column',
                 flex: 1,
+                alignSelf: 'stretch',
+                alignItems: 'flex-start',
                 minWidth: 0,
-                justifyContent: hasOptions ? 'flex-start' : 'center',
-                alignItems: hasOptions ? 'flex-start' : 'center',
               },
               children: [
                 {
-                  type: 'h1',
-                  props: {
-                    style: {
-                      fontSize: `${titleSize}px`,
-                      fontWeight: 700,
-                      color: foreground,
-                      lineHeight: 1.2,
-                      margin: '0 0 16px 0',
-                      letterSpacing: '-0.02em',
-                      minWidth: 0,
-                    },
-                    children: title,
-                  },
-                },
-                ...options.map((line) => ({
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
-                      gap: '8px',
-                      alignItems: 'center',
-                      marginBottom: '10px',
+                      flexDirection: 'column',
+                      flex: 1,
+                      width: '100%',
                       minWidth: 0,
+                      justifyContent: hasOptions ? 'flex-start' : 'center',
+                      alignItems: 'flex-start',
                     },
-                    children: {
-                      type: 'span',
-                      props: {
-                        style: {
-                          fontSize: '20px',
-                          color: foreground,
-                          lineHeight: 1.4,
-                          minWidth: 0,
-                        },
-                        children: truncate(line, 44),
-                      },
-                    },
-                  },
-                })),
-                ...(note
-                  ? [
+                    children: [
                       {
-                        type: 'p',
+                        type: 'h1',
                         props: {
                           style: {
-                            fontSize: '18px',
-                            color: `${foreground}CC`,
-                            lineHeight: 1.5,
-                            margin: '18px 0 0 0',
+                            fontSize: `${titleSize}px`,
+                            fontWeight: 700,
+                            color: foreground,
+                            lineHeight: 1.2,
+                            margin: '0 0 20px 0',
+                            letterSpacing: '-0.02em',
                             minWidth: 0,
                           },
-                          children: note,
+                          children: title,
                         },
                       },
-                    ]
-                  : []),
+                      ...options.map((option) => ({
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            gap: '10px',
+                            alignItems: 'center',
+                            marginBottom: '10px',
+                            minWidth: 0,
+                            maxWidth: '100%',
+                            overflow: 'hidden',
+                            whiteSpace: 'nowrap' as const,
+                          },
+                          children: [
+                            ...(option.method
+                              ? [
+                                  {
+                                    type: 'span',
+                                    props: {
+                                      style: {
+                                        fontSize: '26px',
+                                        fontWeight: 700,
+                                        color: foreground,
+                                        lineHeight: 1.35,
+                                        minWidth: 0,
+                                        overflow: 'hidden',
+                                        whiteSpace: 'nowrap' as const,
+                                      },
+                                      children: truncate(option.method, 24),
+                                    },
+                                  },
+                                  {
+                                    type: 'span',
+                                    props: {
+                                      style: {
+                                        fontSize: '26px',
+                                        color: `${foreground}80`,
+                                        lineHeight: 1.35,
+                                        flexShrink: 0,
+                                      },
+                                      children: '-',
+                                    },
+                                  },
+                                ]
+                              : []),
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '26px',
+                                  color: foreground,
+                                  lineHeight: 1.35,
+                                  minWidth: 0,
+                                  overflow: 'hidden',
+                                  whiteSpace: 'nowrap' as const,
+                                },
+                                children: truncate(option.cutoff, 26),
+                              },
+                            },
+                          ],
+                        },
+                      })),
+                      ...(note
+                        ? [
+                            {
+                              type: 'p',
+                              props: {
+                                style: {
+                                  fontSize: '22px',
+                                  color: `${foreground}CC`,
+                                  lineHeight: 1.5,
+                                  margin: '18px 0 0 0',
+                                  minWidth: 0,
+                                },
+                                children: note,
+                              },
+                            },
+                          ]
+                        : []),
+                    ],
+                  },
+                },
                 ...(siteName
                   ? [
                       {
@@ -273,14 +347,14 @@ const template: TemplateDefinition = {
                         props: {
                           style: {
                             display: 'flex',
-                            marginTop: hasOptions ? 'auto' : 0,
+                            marginTop: '24px',
                             minWidth: 0,
                           },
                           children: {
                             type: 'span',
                             props: {
                               style: {
-                                fontSize: '15px',
+                                fontSize: '18px',
                                 color: `${foreground}99`,
                                 fontWeight: 600,
                                 letterSpacing: '0.08em',
