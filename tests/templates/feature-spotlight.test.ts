@@ -37,6 +37,11 @@ function renderHtml(overrides: Record<string, string> = {}) {
   return renderToString(toReactNode(render(overrides)));
 }
 
+function iconBox(root: SatoriElement): SatoriElement {
+  const iconArea = (root.props.children as SatoriElement[])[1];
+  return iconArea.props.children as SatoriElement;
+}
+
 function textColumn(root: SatoriElement): SatoriElement {
   return (root.props.children as SatoriElement[])[2];
 }
@@ -68,5 +73,47 @@ describe('saas-feature-spotlight', () => {
     );
     expect(html).toContain('NEW FEATURE');
     expect(html).toContain('Instant Collaboration');
+    const bolt = iconBox(root).props.children as SatoriElement;
+    expect(bolt.type).toBe('svg');
+    expect(bolt.props.width).toBe(72);
+    expect(bolt.props.height).toBe(72);
+  });
+
+  it('uses the accent color for a typed Icon Symbol on dark and light backgrounds', () => {
+    for (const bgColor of ['#09090b', '#ffffff']) {
+      const root = render({ featureIcon: 'AI', bgColor, accentColor: '#22c55e' });
+      const symbol = iconBox(root).props.children as SatoriElement;
+
+      expect(symbol.type).toBe('span');
+      expect(symbol.props.children).toBe('AI');
+      expect(symbol.props.style).toMatchObject({
+        color: '#22c55e',
+        whiteSpace: 'nowrap',
+        fontSize: '72px',
+      });
+    }
+  });
+
+  it('sizes 1-4 character symbols to fit on one line and truncates longer text', () => {
+    const cases: [string, string, string][] = [
+      ['W', 'W', '72px'],
+      ['WW', 'WW', '72px'],
+      ['WWW', 'WWW', '48px'],
+      ['WWWW', 'WWWW', '36px'],
+      ['Hello world', 'Hel…', '36px'],
+    ];
+
+    for (const [input, expectedText, expectedSize] of cases) {
+      const root = render({ featureIcon: input });
+      const symbol = iconBox(root).props.children as SatoriElement;
+
+      expect(symbol.type).toBe('span');
+      expect(symbol.props.children).toBe(expectedText);
+      expect(symbol.props.style).toMatchObject({
+        fontSize: expectedSize,
+        color: featureSpotlight.defaults.accentColor,
+        whiteSpace: 'nowrap',
+      });
+    }
   });
 });
