@@ -86,10 +86,12 @@ const template: TemplateDefinition = {
           background: bgColor, color: textColor, fontFamily: 'Inter, sans-serif',
         },
         children: [
-          ...(siteName ? [{
-            type: 'span',
-            props: { style: { fontSize: `${nameSize}px`, fontWeight: 600, color: accentTextColor }, children: siteName },
-          }] : []),
+          ...(siteName
+            ? [{
+                type: 'span',
+                props: { style: { fontSize: `${nameSize}px`, fontWeight: 600, color: accentTextColor }, children: siteName },
+              }]
+            : [{ type: 'div', props: { style: { display: 'flex', height: '34px' }, children: [] } }]),
           {
             type: 'div',
             props: {
