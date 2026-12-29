@@ -134,24 +134,25 @@ describe('ecommerce-shipping-cutoff', () => {
     expect(textContent(rendered)).toContain('Store pickup');
   });
 
-  it('left-aligns and vertically centers the heading and note when no options render', () => {
-    const rendered = render({
-      method1: '', cutoff1: '',
-      method2: '', cutoff2: '',
-      method3: '', cutoff3: '',
-    });
-    const rightColumn = elements(rendered).find(
-      (element) => element.type === 'div' && element.props.style?.alignSelf === 'stretch',
-    );
-    expect(rightColumn?.props.style.alignItems).toBe('flex-start');
-    const content = elements(rightColumn).find(
-      (element) => element.type === 'div' && element.props.style?.justifyContent === 'center',
-    );
-    expect(content?.props.style.alignItems).toBe('flex-start');
-    expect(content?.props.style.flex).toBe(1);
-    expect(textContent(rendered)).toContain('Last day to order for holiday delivery');
-    expect(textContent(rendered)).toContain('Free gift wrap on every order');
-    expect(optionLines(rendered)).toHaveLength(0);
+  it('left-aligns and vertically centers the content with and without options', () => {
+    for (const overrides of [
+      {},
+      { method1: '', cutoff1: '', method2: '', cutoff2: '', method3: '', cutoff3: '' },
+    ]) {
+      const rendered = render(overrides);
+      const rightColumn = elements(rendered).find(
+        (element) => element.type === 'div' && element.props.style?.alignSelf === 'stretch',
+      );
+      expect(rightColumn?.props.style.alignItems).toBe('flex-start');
+      const content = elements(rightColumn).find(
+        (element) => element.type === 'div' && element.props.style?.flex === 1 && element.props.style?.alignSelf !== 'stretch',
+      );
+      expect(content?.props.style.justifyContent).toBe('center');
+      expect(content?.props.style.alignItems).toBe('flex-start');
+      expect(textContent(rendered)).toContain('Last day to order for holiday delivery');
+      expect(textContent(rendered)).toContain('Free gift wrap on every order');
+      expect(optionLines(rendered).length === 0).toBe(Object.keys(overrides).length > 0);
+    }
   });
 
   it('keeps the store name at the bottom of the card in every case', () => {
