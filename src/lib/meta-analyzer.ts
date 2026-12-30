@@ -27,6 +27,16 @@ export function analyzeMeta(tags: MetaTags): AnalysisResult {
     score -= 5;
   }
 
+  // Check a distinct Open Graph title as well, since social previews use og:title.
+  if (tags.title && tags.ogTitle && tags.ogTitle !== effectiveTitle && tags.ogTitle.length > 70) {
+    issues.push({
+      severity: 'warning',
+      tag: 'og:title',
+      message: `og:title is ${tags.ogTitle.length} chars (recommended: under 70)`,
+    });
+    score -= 5;
+  }
+
   // Description checks
   if (!tags.description && !tags.ogDescription) {
     issues.push({ severity: 'error', tag: 'description', message: 'No meta description found' });
@@ -40,6 +50,22 @@ export function analyzeMeta(tags: MetaTags): AnalysisResult {
       issues.push({ severity: 'warning', tag: 'description', message: `Description is ${desc.length} chars (recommended: under 160)` });
       score -= 3;
     }
+  }
+
+  // Check a distinct Open Graph description without duplicating identical content.
+  const effectiveDescription = tags.description || tags.ogDescription;
+  if (
+    tags.description &&
+    tags.ogDescription &&
+    tags.ogDescription !== effectiveDescription &&
+    tags.ogDescription.length > 160
+  ) {
+    issues.push({
+      severity: 'warning',
+      tag: 'og:description',
+      message: `og:description is ${tags.ogDescription.length} chars (recommended: under 160)`,
+    });
+    score -= 3;
   }
 
   // OG Tags

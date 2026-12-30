@@ -28,8 +28,8 @@ export function TemplatePanel({
     if (category !== 'all') {
       result = result.filter((t) => t.category === category);
     }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
       result = result.filter(
         (t) =>
           t.name.toLowerCase().includes(q) ||

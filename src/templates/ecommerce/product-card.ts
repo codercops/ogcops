@@ -32,7 +32,7 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Wireless Noise-Cancelling Headphones'), 60);
     const description = params.description ? truncate(String(params.description), 100) : '';
-    const price = String(params.price || '$99.99');
+    const price = String(params.price ?? '$99.99').trim();
     const rating = normalizeStarRating(params.rating, 4);
     const reviewCount = String(params.reviewCount || '');
     const siteName = String(params.siteName || '');
@@ -193,19 +193,22 @@ const template: TemplateDefinition = {
                       },
                     ]
                   : []),
-                // Price
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '48px',
-                      fontWeight: 800,
-                      color: accentColor,
-                      marginTop: '8px',
-                    },
-                    children: price,
-                  },
-                },
+                ...(price
+                  ? [
+                      {
+                        type: 'span',
+                        props: {
+                          style: {
+                            fontSize: '48px',
+                            fontWeight: 800,
+                            color: accentColor,
+                            marginTop: '8px',
+                          },
+                          children: price,
+                        },
+                      },
+                    ]
+                  : []),
               ],
             },
           },

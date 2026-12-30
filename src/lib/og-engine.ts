@@ -1,10 +1,14 @@
-import satori from 'satori';
+import satori, { init as initSatori } from 'satori/standalone';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
 // Precompiled at build time: Cloudflare Workers refuse to compile wasm from
 // raw bytes at runtime, so the module has to arrive already compiled.
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm?module';
+import yogaWasm from 'satori/yoga.wasm?module';
 import { loadFonts, toSatoriFonts } from './font-loader';
 import type { SatoriElement, FontData } from '@/templates/types';
+
+// satori's layout engine. Its third wasm module, HarfBuzz, is in harfbuzz.server.ts.
+initSatori(yogaWasm);
 
 let wasmInitialized = false;
 

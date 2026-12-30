@@ -51,7 +51,7 @@ const template: TemplateDefinition = {
     textColor: '#f8fafc',
   },
   render: (params) => {
-    const siteName = truncate(String(params.siteName || 'Acme API'), 36);
+    const siteName = truncate(String(params.siteName ?? 'Acme API').trim(), 36);
     const rawMethod = String(params.method || 'GET').toUpperCase();
     const method = Object.hasOwn(METHODS, rawMethod) ? rawMethod as keyof typeof METHODS : 'GET';
     const path = truncate(String(params.path || '/v1/invoices/{id}'), 64);
@@ -86,10 +86,12 @@ const template: TemplateDefinition = {
           background: bgColor, color: textColor, fontFamily: 'Inter, sans-serif',
         },
         children: [
-          {
-            type: 'span',
-            props: { style: { fontSize: `${nameSize}px`, fontWeight: 600, color: accentTextColor }, children: siteName },
-          },
+          ...(siteName
+            ? [{
+                type: 'span',
+                props: { style: { fontSize: `${nameSize}px`, fontWeight: 600, color: accentTextColor }, children: siteName },
+              }]
+            : [{ type: 'div', props: { style: { display: 'flex', height: '34px' }, children: [] } }]),
           {
             type: 'div',
             props: {

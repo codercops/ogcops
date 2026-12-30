@@ -35,7 +35,7 @@ const template: TemplateDefinition = {
       return typeof raw === 'string' ? raw.trim() : raw == null ? fallback : String(raw).trim();
     };
     const title = truncate(value('title', 'Ask the maintainers') || 'Ask the maintainers', 90);
-    const schedule = truncate(value('schedule', 'Every Thursday · 17:00 to 18:00 IST') || 'Every Thursday · 17:00 to 18:00 IST', 64);
+    const schedule = truncate(value('schedule', 'Every Thursday · 17:00 to 18:00 IST'), 64);
     const host = truncate(value('host', ''), 40);
     const hostRole = truncate(value('hostRole'), 48);
     const topic = truncate(value('topic'), 90);
@@ -60,7 +60,7 @@ const template: TemplateDefinition = {
           { type: 'span', props: { style: { fontSize: '16px', fontWeight: 700, color: labelColor, letterSpacing: '0.16em', textTransform: 'uppercase' }, children: 'Office hours' } },
           { type: 'div', props: { style: { display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center', maxWidth: '1000px' }, children: [
             { type: 'h1', props: { style: { fontSize: `${titleSize}px`, fontWeight: 700, lineHeight: 1.08, color: textColor, margin: 0, maxWidth: '1000px' }, children: title } },
-            { type: 'span', props: { style: { marginTop: '28px', fontSize: '25px', fontWeight: 600, color: textColor }, children: schedule } },
+            ...(schedule ? [{ type: 'span', props: { style: { marginTop: '28px', fontSize: '25px', fontWeight: 600, color: textColor }, children: schedule } }] : []),
             ...(host ? [{ type: 'div', props: { style: { display: 'flex', alignItems: 'center', marginTop: '24px', gap: '12px' }, children: [
               { type: 'span', props: { style: { fontSize: '22px', fontWeight: 700, color: textColor }, children: host } },
               ...(hostRole ? [{ type: 'span', props: { style: { fontSize: '20px', color: `${textColor}99` }, children: `· ${hostRole}` } }] : []),

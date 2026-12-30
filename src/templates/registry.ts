@@ -7,6 +7,10 @@ const templates = new Map<string, TemplateDefinition>();
 const byCategory = new Map<TemplateCategory, TemplateDefinition[]>();
 
 export function registerTemplate(template: TemplateDefinition) {
+  template.fields = template.fields.map((field) => ({
+    ...field,
+    defaultValue: template.defaults[field.key],
+  }));
   templates.set(template.id, template);
   const list = byCategory.get(template.category) || [];
   list.push(template);
@@ -59,6 +63,7 @@ import blogSummaryCard from './blog/summary-card';
 import blogTableOfContents from './blog/table-of-contents';
 import blogBenchmark from './blog/benchmark';
 import blogUpdatedPost from './blog/updated-post';
+import blogBookReview from './blog/book-review';
 
 [
   blogMinimalDark,
@@ -78,6 +83,7 @@ import blogUpdatedPost from './blog/updated-post';
   blogTableOfContents,
   blogBenchmark,
   blogUpdatedPost,
+  blogBookReview,
 ].forEach(registerTemplate);
 
 // Product
@@ -93,12 +99,14 @@ import productMinimalBadge from './product/minimal-badge';
 import productDarkPremium from './product/dark-premium';
 import productShortcutTip from './product/shortcut-tip';
 import productWaitlist from './product/waitlist';
+import productYouAsked from './product/you-asked';
+import productSpecSheet from './product/spec-sheet';
 
 [
   productCenteredHero, productSplitScreen, productGradientWave, productNeonGlow,
   productGlassmorphism, productAppShowcase, productFeatureGrid, productAnnouncement,
   productMinimalBadge, productDarkPremium,
-  productShortcutTip, productWaitlist,
+  productShortcutTip, productWaitlist, productYouAsked, productSpecSheet,
 ].forEach(registerTemplate);
 
 // SaaS
@@ -187,6 +195,7 @@ import eventWinners from './event/winners';
 import eventCallForSpeakers from './event/call-for-speakers';
 import eventRescheduled from './event/rescheduled';
 import eventRecap from './event/recap';
+import eventTimeZones from './event/time-zones';
 
 [
   eventConference, eventMeetup, eventWebinar, eventWorkshop, eventHackathon,
@@ -195,6 +204,7 @@ import eventRecap from './event/recap';
   eventCallForSpeakers,
   eventRescheduled,
   eventRecap,
+  eventTimeZones,
 ].forEach(registerTemplate);
 
 // Podcast
@@ -211,12 +221,14 @@ import podcastListenOn from './podcast/listen-on';
 import podcastTopEpisodes from './podcast/top-episodes';
 import podcastLiveRecording from './podcast/live-recording';
 import podcastTranscript from './podcast/transcript';
+import podcastChapters from './podcast/chapters';
 
 [
   podcastEpisodeCard, podcastWaveform, podcastGuestSpotlight, podcastConversation, podcastSeriesBanner,
   podcastMinimalPlayer, podcastVideoThumbnail, podcastAudiogram, podcastShowNotes, podcastTopEpisodes,
   podcastListenOn, podcastLiveRecording,
   podcastTranscript,
+  podcastChapters,
 ].forEach(registerTemplate);
 
 // Developer
@@ -328,11 +340,12 @@ import jobBenefits from './job/benefits';
 import jobInternship from './job/internship';
 import jobReferral from './job/referral';
 import jobNewHire from './job/new-hire';
+import jobRoleBrief from './job/role-brief';
 
 [
   jobListingCard, jobTechStackRole, jobRemoteBadge, jobCompanyCulture,
   jobSalaryHighlight, jobTeamPhoto, jobStartupHiring, jobDeveloperRole,
-  jobOpenRoles, jobInterviewProcess, jobBenefits, jobInternship, jobReferral, jobNewHire,
+  jobOpenRoles, jobInterviewProcess, jobBenefits, jobInternship, jobReferral, jobNewHire, jobRoleBrief,
 ].forEach(registerTemplate);
 
 // Tutorial
@@ -351,10 +364,11 @@ import tutorialGlossary from './tutorial/glossary';
 import tutorialPrerequisites from './tutorial/prerequisites';
 import tutorialErrorExplained from './tutorial/error-explained';
 import tutorialTil from './tutorial/til';
+import tutorialDoDont from './tutorial/do-dont';
 
 [
   tutorialCourseCard, tutorialStepByStep, tutorialVideoLesson, tutorialDifficultyBadge,
   tutorialPlatformBranded, tutorialCodeTutorial, tutorialWorkshopBanner, tutorialCertification,
   tutorialQuizCard, tutorialCheatSheet, tutorialBeforeAfter, tutorialGlossary, tutorialPrerequisites,
-  tutorialErrorExplained, tutorialTil,
+  tutorialErrorExplained, tutorialTil, tutorialDoDont,
 ].forEach(registerTemplate);

@@ -30,8 +30,14 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Instant Collaboration'), 50);
     const description = params.description ? truncate(String(params.description), 150) : '';
-    const featureIcon = String(params.featureIcon || '\u26A1');
-    const featureLabel = String(params.featureLabel || 'NEW FEATURE');
+    const featureIcon = truncate(String(params.featureIcon || '\u26A1'), 4);
+    const featureIconSize = autoFontSize(featureIcon, [
+      { maxLen: 2, size: 72 },
+      { maxLen: 3, size: 48 },
+      { maxLen: 4, size: 36 },
+    ]);
+    const featureLabel = String(params.featureLabel ?? 'NEW FEATURE');
+    const showFeatureLabel = featureLabel.trim().length > 0;
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#09090b');
     const accentColor = String(params.accentColor || '#3b82f6');
@@ -101,7 +107,11 @@ const template: TemplateDefinition = {
                     : {
                         type: 'span',
                         props: {
-                          style: { fontSize: '72px' },
+                          style: {
+                            fontSize: `${featureIconSize}px`,
+                            color: accentColor,
+                            whiteSpace: 'nowrap',
+                          },
                           children: featureIcon,
                         },
                       },
@@ -122,32 +132,36 @@ const template: TemplateDefinition = {
               },
               children: [
                 // Feature label
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignSelf: 'flex-start',
-                      padding: '6px 14px',
-                      borderRadius: '6px',
-                      background: `${accentColor}18`,
-                      marginBottom: '20px',
-                    },
-                    children: {
-                      type: 'span',
-                      props: {
-                        style: {
-                          fontSize: '12px',
-                          fontWeight: 700,
-                          color: accentColor,
-                          letterSpacing: '0.1em',
-                          textTransform: 'uppercase',
+                ...(showFeatureLabel
+                  ? [
+                      {
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            alignSelf: 'flex-start',
+                            padding: '6px 14px',
+                            borderRadius: '6px',
+                            background: `${accentColor}18`,
+                            marginBottom: '20px',
+                          },
+                          children: {
+                            type: 'span',
+                            props: {
+                              style: {
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                color: accentColor,
+                                letterSpacing: '0.1em',
+                                textTransform: 'uppercase',
+                              },
+                              children: featureLabel,
+                            },
+                          },
                         },
-                        children: featureLabel,
                       },
-                    },
-                  },
-                },
+                    ]
+                  : []),
                 // Title
                 {
                   type: 'h1',
