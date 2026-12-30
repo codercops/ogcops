@@ -25,9 +25,10 @@
     "@fontsource/playfair-display": "^5.2.8",
     "@resvg/resvg-wasm": "^2.6.2",
     "astro": "^7.4.12",
+    "harfbuzzjs": "0.10.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "satori": "^0.12.0",
+    "satori": "^0.33.5",
     "zod": "^4.6.6"
   },
   "devDependencies": {
@@ -44,6 +45,7 @@
     "undici@7": "^7.30.1",
     "css-select": "^7.0.0",
     "css-what": "^8.1.0",
-    "domutils": "^4.1.0"
+    "domutils": "^4.1.0",
+    "fflate": "^0.7.5"
   }
 }
