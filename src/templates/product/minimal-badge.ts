@@ -30,7 +30,8 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Your Product'), 40);
     const description = params.description ? truncate(String(params.description), 80) : '';
-    const version = String(params.version || 'v2.0');
+    const version = String(params.version ?? 'v2.0');
+    const showVersion = version.trim().length > 0;
     const status = String(params.status || 'stable');
     const siteName = String(params.siteName || '');
     const bgColor = String(params.bgColor || '#fafafa');
@@ -48,7 +49,9 @@ const template: TemplateDefinition = {
       alpha: '#ef4444',
       new: '#3b82f6',
     };
-    const statusColor = statusColors[status] || '#22c55e';
+    // Own-key check: inherited names like `constructor` must hit the fallback,
+    // not return a function satori can't parse.
+    const statusColor = Object.hasOwn(statusColors, status) ? statusColors[status] : '#22c55e';
 
     return {
       type: 'div',
@@ -76,30 +79,34 @@ const template: TemplateDefinition = {
               },
               children: [
                 // Version badge
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      padding: '6px 16px',
-                      borderRadius: '6px',
-                      background: `${accentColor}10`,
-                      border: `1px solid ${accentColor}22`,
-                    },
-                    children: {
-                      type: 'span',
-                      props: {
-                        style: {
-                          fontSize: '15px',
-                          fontWeight: 600,
-                          color: accentColor,
-                          fontFamily: 'JetBrains Mono, monospace',
+                ...(showVersion
+                  ? [
+                      {
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            padding: '6px 16px',
+                            borderRadius: '6px',
+                            background: `${accentColor}10`,
+                            border: `1px solid ${accentColor}22`,
+                          },
+                          children: {
+                            type: 'span',
+                            props: {
+                              style: {
+                                fontSize: '15px',
+                                fontWeight: 600,
+                                color: accentColor,
+                                fontFamily: 'JetBrains Mono, monospace',
+                              },
+                              children: version,
+                            },
+                          },
                         },
-                        children: version,
                       },
-                    },
-                  },
-                },
+                    ]
+                  : []),
                 // Status dot + label
                 {
                   type: 'div',

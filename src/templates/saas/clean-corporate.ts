@@ -28,8 +28,9 @@ const template: TemplateDefinition = {
   render: (params) => {
     const title = truncate(String(params.title || 'Enterprise Solutions for Modern Teams'), 70);
     const description = params.description ? truncate(String(params.description), 120) : '';
-    const companyName = String(params.companyName || 'Acme Inc');
-    const siteName = String(params.siteName || '');
+    const companyName = truncate(String(params.companyName ?? 'Acme Inc'), 40);
+    const hasCompanyName = companyName.trim() !== '';
+    const siteName = truncate(String(params.siteName || ''), 40);
     const bgColor = String(params.bgColor || '#ffffff');
     const accentColor = String(params.accentColor || '#2563eb');
     const textColor = String(params.textColor || '#0f172a');
@@ -75,54 +76,69 @@ const template: TemplateDefinition = {
                 padding: '28px 60px',
               },
               children: [
-                // Company logo area
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px',
-                    },
-                    children: [
-                      // Logo placeholder square
+                ...(hasCompanyName
+                  ? [
+                      // Company logo area
                       {
                         type: 'div',
                         props: {
                           style: {
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '36px',
-                            height: '36px',
-                            borderRadius: '8px',
-                            background: accentColor,
+                            gap: '12px',
                           },
-                          children: {
-                            type: 'span',
-                            props: {
-                              style: { fontSize: '16px', fontWeight: 800, color: '#FFFFFF' },
-                              children: companyName.charAt(0),
+                          children: [
+                            // Logo placeholder square
+                            {
+                              type: 'div',
+                              props: {
+                                style: {
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '8px',
+                                  background: accentColor,
+                                },
+                                children: {
+                                  type: 'span',
+                                  props: {
+                                    style: { fontSize: '16px', fontWeight: 800, color: '#FFFFFF' },
+                                    children: companyName.trim().charAt(0),
+                                  },
+                                },
+                              },
                             },
-                          },
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: '18px',
+                                  fontWeight: 700,
+                                  color: textColor,
+                                  whiteSpace: 'nowrap',
+                                },
+                                children: companyName,
+                              },
+                            },
+                          ],
                         },
                       },
-                      {
-                        type: 'span',
-                        props: {
-                          style: { fontSize: '18px', fontWeight: 700, color: textColor },
-                          children: companyName,
-                        },
-                      },
-                    ],
-                  },
-                },
+                    ]
+                  : []),
                 ...(siteName
                   ? [
                       {
                         type: 'span',
                         props: {
-                          style: { fontSize: '14px', color: `${textColor}55` },
+                          style: {
+                            fontSize: '14px',
+                            color: `${textColor}55`,
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
+                            ...(!hasCompanyName ? { marginLeft: 'auto' } : {}),
+                          },
                           children: siteName,
                         },
                       },

@@ -27,8 +27,8 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const quote = truncate(String(params.quote || 'The best error message is the one that never shows up.'), 280);
-    const author = String(params.author || 'Developer');
-    const handle = String(params.handle || '@developer');
+    const author = String(params.author ?? 'Developer').trim();
+    const handle = String(params.handle ?? '@developer').trim();
     const likes = String(params.likes || '');
     const retweets = String(params.retweets || '');
     const bgColor = String(params.bgColor || '#0a0a0a');
@@ -68,79 +68,92 @@ const template: TemplateDefinition = {
                 border: '1px solid #2F3336',
               },
               children: [
-                // Author row
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '16px',
-                      marginBottom: '24px',
-                    },
-                    children: [
-                      // Avatar
+                ...(author || handle
+                  ? [
                       {
                         type: 'div',
                         props: {
                           style: {
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '52px',
-                            height: '52px',
-                            borderRadius: '50%',
-                            backgroundColor: accentColor,
-                          },
-                          children: {
-                            type: 'span',
-                            props: {
-                              style: {
-                                fontSize: '24px',
-                                fontWeight: 700,
-                                color: '#FFFFFF',
-                              },
-                              children: author.charAt(0).toUpperCase(),
-                            },
-                          },
-                        },
-                      },
-                      // Name + handle
-                      {
-                        type: 'div',
-                        props: {
-                          style: {
-                            display: 'flex',
-                            flexDirection: 'column',
+                            gap: '16px',
+                            marginBottom: '24px',
                           },
                           children: [
+                            ...(author
+                              ? [
+                                  {
+                                    type: 'div',
+                                    props: {
+                                      style: {
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        width: '52px',
+                                        height: '52px',
+                                        borderRadius: '50%',
+                                        backgroundColor: accentColor,
+                                      },
+                                      children: {
+                                        type: 'span',
+                                        props: {
+                                          style: {
+                                            fontSize: '24px',
+                                            fontWeight: 700,
+                                            color: '#FFFFFF',
+                                          },
+                                          children: author.charAt(0).toUpperCase(),
+                                        },
+                                      },
+                                    },
+                                  },
+                                ]
+                              : []),
                             {
-                              type: 'span',
+                              type: 'div',
                               props: {
                                 style: {
-                                  fontSize: '20px',
-                                  fontWeight: 700,
-                                  color: '#E7E9EA',
+                                  display: 'flex',
+                                  flexDirection: 'column',
                                 },
-                                children: author,
-                              },
-                            },
-                            {
-                              type: 'span',
-                              props: {
-                                style: {
-                                  fontSize: '16px',
-                                  color: '#71767B',
-                                },
-                                children: handle,
+                                children: [
+                                  ...(author
+                                    ? [
+                                        {
+                                          type: 'span',
+                                          props: {
+                                            style: {
+                                              fontSize: '20px',
+                                              fontWeight: 700,
+                                              color: '#E7E9EA',
+                                            },
+                                            children: author,
+                                          },
+                                        },
+                                      ]
+                                    : []),
+                                  ...(handle
+                                    ? [
+                                        {
+                                          type: 'span',
+                                          props: {
+                                            style: {
+                                              fontSize: '16px',
+                                              color: '#71767B',
+                                            },
+                                            children: handle,
+                                          },
+                                        },
+                                      ]
+                                    : []),
+                                ],
                               },
                             },
                           ],
                         },
                       },
-                    ],
-                  },
-                },
+                    ]
+                  : []),
                 // Tweet text
                 {
                   type: 'p',

@@ -31,6 +31,9 @@ function textContent(node: unknown): string[] {
   return [];
 }
 
+const render = (overrides: Record<string, unknown> = {}) =>
+  pricingHighlight.render({ ...pricingHighlight.defaults, ...overrides });
+
 describe('saas-pricing-highlight', () => {
   it('keeps the default price at 56px', async () => {
     expect((await layout('$29')).priceNode.props.style.fontSize).toBe('56px');
@@ -51,5 +54,55 @@ describe('saas-pricing-highlight', () => {
     expect(shown).toEqual(expect.arrayContaining(['5 projects', 'Email support']));
     expect(shown).not.toContain('Advanced analytics');
     expect(shown).not.toContain('Custom integrations');
+  });
+
+  it('keeps the price when the period is cleared', () => {
+    const shown = textContent(render({ price: '$499', period: '' }));
+
+    expect(shown).toContain('$499');
+    expect(shown).not.toContain('/month');
+  });
+
+  it('omits the price row when the price is cleared and keeps features', () => {
+    const shown = textContent(render({ price: '', period: '/year' }));
+
+    expect(shown).not.toContain('$29');
+    expect(shown).not.toContain('/year');
+    expect(shown).toContain('Unlimited projects');
+    expect(shown).toContain('Custom integrations');
+  });
+
+  it('omits the plan badge when the plan name is cleared', () => {
+    const shown = textContent(render({ planName: '' }));
+
+    expect(shown).not.toContain('Pro');
+    expect(shown).toContain('$29');
+    expect(shown).toContain('Unlimited projects');
+  });
+
+  it('treats whitespace-only plan name, price, and period as blank', () => {
+    const shown = textContent(render({ planName: '  ', price: '   ', period: ' \t ' }));
+
+    expect(shown).not.toContain('Pro');
+    expect(shown).not.toContain('$29');
+    expect(shown).not.toContain('/month');
+    expect(shown).toContain('Unlimited projects');
+  });
+
+  it('keeps the original default pricing output', () => {
+    expect(textContent(render())).toEqual([
+      'Simple, transparent pricing',
+      'Pro',
+      '$29',
+      '/month',
+      '+',
+      'Unlimited projects',
+      '+',
+      'Priority support',
+      '+',
+      'Advanced analytics',
+      '+',
+      'Custom integrations',
+    ]);
   });
 });
