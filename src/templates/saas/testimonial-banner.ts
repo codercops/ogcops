@@ -29,12 +29,12 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const quote = truncate(String(params.quote || 'This product completely transformed how our team works.'), 180);
-    const customerName = String(params.customerName ?? 'Sarah Chen');
-    const customerRole = String(params.customerRole ?? 'CTO at TechCorp');
+    const customerName = truncate(String(params.customerName ?? 'Sarah Chen'), 40);
+    const customerRole = truncate(String(params.customerRole ?? 'CTO at TechCorp'), 60);
     const hasCustomerName = customerName.trim().length > 0;
     const hasCustomerRole = customerRole.trim().length > 0;
     const rating = normalizeStarRating(params.rating, 5);
-    const siteName = String(params.siteName || '');
+    const siteName = truncate(String(params.siteName || ''), 40);
     const hasSiteName = siteName.trim().length > 0;
     const bgColor = String(params.bgColor || '#18181b');
     const accentColor = String(params.accentColor || '#f59e0b');
@@ -222,6 +222,8 @@ const template: TemplateDefinition = {
                                 style: {
                                   fontSize: '14px',
                                   color: `${textColor}44`,
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0,
                                   ...(hasCustomerName || hasCustomerRole ? {} : { marginLeft: 'auto' }),
                                 },
                                 children: siteName,

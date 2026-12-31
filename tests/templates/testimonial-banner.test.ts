@@ -120,6 +120,27 @@ describe('saas-testimonial-banner', () => {
     expect(starCount(rendered)).toBe(5);
   });
 
+  it('caps long name, role and site name and keeps the site name on one line', () => {
+    const rendered = tree({
+      customerName: 'A'.repeat(80),
+      customerRole: 'B'.repeat(120),
+      siteName: 'C'.repeat(80),
+    });
+    const texts = textContent(rendered);
+    const site = elements(rendered).find(
+      (element) => element.type === 'span' && typeof element.props.children === 'string' && element.props.children.startsWith('C')
+    );
+
+    expect(texts).toContain(`${'A'.repeat(39)}…`);
+    expect(texts).toContain(`${'B'.repeat(59)}…`);
+    expect(texts).toContain(`${'C'.repeat(39)}…`);
+    expect(texts).not.toContain('A'.repeat(80));
+    expect(texts).not.toContain('B'.repeat(120));
+    expect(texts).not.toContain('C'.repeat(80));
+    expect(site?.props.style).toMatchObject({ whiteSpace: 'nowrap', flexShrink: 0 });
+    expect(bottomRow(rendered)).toBeDefined();
+  });
+
   it('renders the default testimonial content and bottom-row styling unchanged', () => {
     const rendered = tree();
     const output = html();
