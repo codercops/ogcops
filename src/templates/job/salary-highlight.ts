@@ -1,5 +1,5 @@
 import type { TemplateDefinition } from '../types';
-import { truncate, commonFields } from '../utils';
+import { truncate, autoFontSize, commonFields } from '../utils';
 
 const template: TemplateDefinition = {
   id: 'job-salary-highlight',
@@ -29,10 +29,16 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const title = truncate(String(params.title || 'Staff Engineer'), 50);
-    const company = String(params.company || '');
-    const salaryMin = String(params.salaryMin || '$150k');
-    const salaryMax = String(params.salaryMax || '$220k');
-    const extras = String(params.extras || '');
+    const company = truncate(String(params.company || ''), 60);
+    const salaryMin = truncate(String(params.salaryMin || '$150k'), 24);
+    const salaryMax = truncate(String(params.salaryMax || '$220k'), 24);
+    const extras = truncate(String(params.extras || ''), 80);
+    const salarySize = autoFontSize(salaryMin + salaryMax, [
+      { maxLen: 19, size: 88 },
+      { maxLen: 26, size: 64 },
+      { maxLen: 38, size: 44 },
+      { maxLen: 48, size: 34 },
+    ]);
     const bgColor = String(params.bgColor || '#0a0a0a');
     const accentColor = String(params.accentColor || '#E07A5F');
     const textColor = String(params.textColor || '#FFFFFF');
@@ -97,7 +103,7 @@ const template: TemplateDefinition = {
                   type: 'span',
                   props: {
                     style: {
-                      fontSize: '88px',
+                      fontSize: `${salarySize}px`,
                       fontWeight: 900,
                       color: accentColor,
                       lineHeight: 1,
@@ -121,7 +127,7 @@ const template: TemplateDefinition = {
                   type: 'span',
                   props: {
                     style: {
-                      fontSize: '88px',
+                      fontSize: `${salarySize}px`,
                       fontWeight: 900,
                       color: accentColor,
                       lineHeight: 1,
