@@ -26,10 +26,15 @@ const template: TemplateDefinition = {
     textColor: '#1f2328',
   },
   render: (params) => {
-    const repoName = String(params.repoName || 'my-project');
+    const repoName = truncate(String(params.repoName || 'my-project'), 50);
     const description = params.description ? truncate(String(params.description), 100) : '';
-    const icon = String(params.icon || '\u2B21');
-    const badge = String(params.badge || '');
+    const icon = truncate(String(params.icon || '\u2B21'), 4);
+    const iconSize = autoFontSize(icon, [
+      { maxLen: 2, size: 36 },
+      { maxLen: 3, size: 24 },
+      { maxLen: 4, size: 18 },
+    ]);
+    const badge = truncate(String(params.badge || ''), 40);
     const bgColor = String(params.bgColor || '#fafafa');
     const accentColor = String(params.accentColor || '#0969da');
     const textColor = String(params.textColor || '#1f2328');
@@ -73,7 +78,11 @@ const template: TemplateDefinition = {
                 : {
                     type: 'span',
                     props: {
-                      style: { fontSize: '36px', color: accentColor },
+                      style: {
+                        fontSize: `${iconSize}px`,
+                        color: accentColor,
+                        whiteSpace: 'nowrap',
+                      },
                       children: icon,
                     },
                   },
