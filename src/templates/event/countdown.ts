@@ -1,5 +1,5 @@
 import type { TemplateDefinition } from '../types';
-import { truncate, commonFields } from '../utils';
+import { truncate, autoFontSize, commonFields } from '../utils';
 
 const template: TemplateDefinition = {
   id: 'event-countdown',
@@ -33,15 +33,24 @@ const template: TemplateDefinition = {
   },
   render: (params) => {
     const title = truncate(String(params.title || 'Event Name'), 50);
-    const day = String(params.day || '15');
-    const month = String(params.month || 'MAR');
-    const year = String(params.year || '2026');
-    const ctaText = String(params.ctaText || 'Register Now');
-    const location = String(params.location || '');
-    const siteName = String(params.siteName || '');
+    const day = truncate(String(params.day ?? '15').trim(), 8);
+    const month = truncate(String(params.month ?? 'MAR').trim(), 12);
+    const year = truncate(String(params.year ?? '2026').trim(), 12);
+    const ctaText = truncate(String(params.ctaText ?? 'Register Now').trim(), 40);
+    const location = truncate(String(params.location ?? '').trim(), 60);
+    const siteName = truncate(String(params.siteName ?? '').trim(), 40);
     const bgColor = String(params.bgColor || '#0a0a0a');
     const accentColor = String(params.accentColor || '#E07A5F');
     const textColor = String(params.textColor || '#FFFFFF');
+    const hasDay = day !== '';
+    const hasMonth = month !== '';
+    const hasYear = year !== '';
+    const hasDate = hasDay || hasMonth || hasYear;
+    const hasCta = ctaText !== '';
+    const daySize = autoFontSize(day, [
+      { maxLen: 5, size: 180 },
+      { maxLen: 8, size: 120 },
+    ]);
 
     return {
       type: 'div',
@@ -59,23 +68,27 @@ const template: TemplateDefinition = {
         },
         children: [
           // Background large date
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                position: 'absolute',
-                right: '-20px',
-                bottom: '-40px',
-                fontSize: '320px',
-                fontWeight: 900,
-                color: `${accentColor}08`,
-                lineHeight: 0.8,
-                fontFamily: 'Inter, sans-serif',
-              },
-              children: day,
-            },
-          },
+          ...(hasDay
+            ? [
+                {
+                  type: 'div',
+                  props: {
+                    style: {
+                      display: 'flex',
+                      position: 'absolute',
+                      right: '-20px',
+                      bottom: '-40px',
+                      fontSize: '320px',
+                      fontWeight: 900,
+                      color: `${accentColor}08`,
+                      lineHeight: 0.8,
+                      fontFamily: 'Inter, sans-serif',
+                    },
+                    children: day,
+                  },
+                },
+              ]
+            : []),
           // Top: site name
           {
             type: 'div',
@@ -113,68 +126,88 @@ const template: TemplateDefinition = {
             },
           },
           // Main: big date display
-          {
-            type: 'div',
-            props: {
-              style: {
-                display: 'flex',
-                alignItems: 'baseline',
-                gap: '24px',
-                marginTop: '40px',
-              },
-              children: [
-                {
-                  type: 'span',
-                  props: {
-                    style: {
-                      fontSize: '180px',
-                      fontWeight: 900,
-                      color: textColor,
-                      lineHeight: 1,
-                      fontFamily: 'Inter, sans-serif',
-                    },
-                    children: day,
-                  },
-                },
+          ...(hasDate
+            ? [
                 {
                   type: 'div',
                   props: {
                     style: {
                       display: 'flex',
-                      flexDirection: 'column',
+                      alignItems: 'baseline',
+                      gap: '24px',
+                      marginTop: '40px',
                     },
                     children: [
-                      {
-                        type: 'span',
-                        props: {
-                          style: {
-                            fontSize: '48px',
-                            fontWeight: 800,
-                            color: accentColor,
-                            letterSpacing: '0.06em',
-                            lineHeight: 1.2,
-                          },
-                          children: month,
-                        },
-                      },
-                      {
-                        type: 'span',
-                        props: {
-                          style: {
-                            fontSize: '36px',
-                            fontWeight: 300,
-                            color: `${textColor}66`,
-                            lineHeight: 1.2,
-                          },
-                          children: year,
-                        },
-                      },
+                      ...(hasDay
+                        ? [
+                            {
+                              type: 'span',
+                              props: {
+                                style: {
+                                  fontSize: `${daySize}px`,
+                                  fontWeight: 900,
+                                  color: textColor,
+                                  lineHeight: 1,
+                                  fontFamily: 'Inter, sans-serif',
+                                },
+                                children: day,
+                              },
+                            },
+                          ]
+                        : []),
+                      ...(hasMonth || hasYear
+                        ? [
+                            {
+                              type: 'div',
+                              props: {
+                                style: {
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                },
+                                children: [
+                                  ...(hasMonth
+                                    ? [
+                                        {
+                                          type: 'span',
+                                          props: {
+                                            style: {
+                                              fontSize: '48px',
+                                              fontWeight: 800,
+                                              color: accentColor,
+                                              letterSpacing: '0.06em',
+                                              lineHeight: 1.2,
+                                            },
+                                            children: month,
+                                          },
+                                        },
+                                      ]
+                                    : []),
+                                  ...(hasYear
+                                    ? [
+                                        {
+                                          type: 'span',
+                                          props: {
+                                            style: {
+                                              fontSize: '36px',
+                                              fontWeight: 300,
+                                              color: `${textColor}66`,
+                                              lineHeight: 1.2,
+                                            },
+                                            children: year,
+                                          },
+                                        },
+                                      ]
+                                    : []),
+                                ],
+                              },
+                            },
+                          ]
+                        : []),
                     ],
                   },
                 },
-              ],
-            },
-          },
+              ]
+            : []),
           // Bottom: location + CTA
           {
             type: 'div',
@@ -196,29 +229,33 @@ const template: TemplateDefinition = {
                     }
                   : { type: 'div', props: { children: '' } },
                 // CTA button
-                {
-                  type: 'div',
-                  props: {
-                    style: {
-                      display: 'flex',
-                      padding: '16px 40px',
-                      background: accentColor,
-                      borderRadius: '12px',
-                    },
-                    children: {
-                      type: 'span',
-                      props: {
-                        style: {
-                          fontSize: '18px',
-                          fontWeight: 700,
-                          color: '#FFFFFF',
-                          letterSpacing: '0.04em',
+                ...(hasCta
+                  ? [
+                      {
+                        type: 'div',
+                        props: {
+                          style: {
+                            display: 'flex',
+                            padding: '16px 40px',
+                            background: accentColor,
+                            borderRadius: '12px',
+                          },
+                          children: {
+                            type: 'span',
+                            props: {
+                              style: {
+                                fontSize: '18px',
+                                fontWeight: 700,
+                                color: '#FFFFFF',
+                                letterSpacing: '0.04em',
+                              },
+                              children: ctaText,
+                            },
+                          },
                         },
-                        children: ctaText,
                       },
-                    },
-                  },
-                },
+                    ]
+                  : []),
               ],
             },
           },
